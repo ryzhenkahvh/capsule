@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 950 } });
+await p.goto('http://localhost:3000', { waitUntil: 'networkidle' });
+await p.locator('#account-button').click();
+await p.locator('#auth-switch').click();
+await p.waitForTimeout(400);
+await p.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+const r = await p.evaluate(async () => await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa'] } }));
+console.log(JSON.stringify({ violations: r.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n=>n.target) })) }, null, 2));
+await b.close();

@@ -1,0 +1,11 @@
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+# JSON API: /api/... goes to api/index.php
+RewriteRule ^api/(.*)$ api/index.php?r=$1 [QSA,L]
+# Site pages: any unknown path (not a file or folder) shows the main page, as the app expects.
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

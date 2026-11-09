@@ -1,0 +1,249 @@
+// Демо-блоки: коллекция наград, колесо фортуны, примерка и цветотип. Без бэкенда, состояние в localStorage.
+const KEY = 'capsule-rewards-demo';
+const state = Object.assign({ xp: 2340, claimed: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const $ = (s, r = document) => r.querySelector(s);
+
+const TASKS = [
+  { id: 't1', title: 'Собери 5 капсул', xp: 300, done: 5, total: 5 },
+  { id: 't2', title: 'Найди 10 товаров по фото', xp: 150, done: 10, total: 10 },
+  { id: 't3', title: 'Пригласи подругу', xp: 500, done: 0, total: 1 },
+];
+const SEGMENTS = ['Скидка 5%', 'Мерч', 'Ещё вращение', 'Скидка 10%', 'Наклейки', 'Промокод −7%'];
+const PRIZES = [
+  { title: 'Вы выиграли скидку 5%', text: 'На мебель AMI. Код придёт в профиль.' },
+  { title: 'Мерч CAPSULE', text: 'Носки, брелки, наклейки, календарики, зеркальце или ручки. Выберем на складе.' },
+  { title: 'Ещё одно вращение', text: 'Колесо снова ждёт тебя.', again: true },
+  { title: 'Скидка 10%', text: 'Дополнительная скидка на следующий заказ.' },
+  { title: 'Наклейки в подарок', text: 'Набор наклеек CAPSULE с твоим следующим заказом.' },
+  { title: 'Промокод −7%', text: 'Промокод на первый заказ через CAPSULE.' },
+];
+const SEG_COLORS = ['#6E2427', '#EBABAD', '#4F1A1C', '#FFD3D5', '#8E3A3D', '#D98C94'];
+
+function rewardsHTML() {
+  return `
+  <section class="rewards section" id="rewards" aria-labelledby="rewards-title" hidden>
+    <div class="container rewards-grid">
+      <div class="rewards-copy">
+        <div class="section-index">ДОСТИЖЕНИЯ И БОНУСЫ</div>
+        <h2 id="rewards-title">Твоя коллекция<br><em>наград</em></h2>
+        <p>Собирай капсулы, ищи находки и зови подруг — открывай рамки, фоны профиля, стикеры и промокоды.</p>
+        <div class="rewards-level"><strong id="rw-level"></strong><div class="xp-bar"><span id="rw-bar"></span></div><small id="rw-xp"></small></div>
+        <div class="rewards-unlocks">
+          <div><span>Рамка аватара</span><small>«Аура» — лавандовое свечение</small></div>
+          <div><span>Фон профиля</span><small>«Розовый туман»</small></div>
+          <div><span>Стикерпак</span><small>«Капсула настроения»</small></div>
+          <div><span>Промокод −10%</span><small>на первый заказ через CAPSULE</small></div>
+        </div>
+      </div>
+      <div class="rewards-side">
+        <h3>Задания недели</h3>
+        <div id="rw-tasks"></div>
+        <div class="wheel-box">
+          <h3>Колесо фортуны</h3>
+          <div class="wheel-wrap"><svg id="wheel" viewBox="-100 -100 200 200" aria-label="Колесо фортуны"></svg><span class="wheel-pointer" aria-hidden="true"></span></div>
+          <button class="button button-light" id="wheel-spin" type="button">Крутить колесо</button>
+          <p id="wheel-result" class="wheel-result" aria-live="polite"></p>
+          <small class="wheel-note">Демо: призы выпадают случайно. Реальные скидки появятся после подключения магазинов.</small>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function tryonHTML() {
+  const shapes = [['Песочные часы', 'hourglass'], ['Груша', 'triangle'], ['Яблоко', 'oval'], ['Прямая', 'rectangle'], ['Треугольник', 'inverted']];
+  const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  const hairs = [['Блонд', 'blonde', '#E0C27A'], ['Русый', 'brown', '#A8794A'], ['Каштан', 'chestnut', '#7A4A2A'], ['Чёрный', 'black', '#1E1A19'], ['Рыжий', 'red', '#B5532E']];
+  const skins = [
+    { c: '#F6DCC8', name: 'светлый, тёплый', i: 0 },
+    { c: '#EED0BC', name: 'светлый, холодный', i: 1 },
+    { c: '#C98E66', name: 'средний, тёплый', i: 2 },
+    { c: '#8D5A3B', name: 'тёмный, тёплый', i: 3 },
+    { c: '#4A2C20', name: 'тёмный, холодный', i: 4 },
+  ];
+  return `
+  <section class="tryon section" id="tryon" aria-labelledby="tryon-title">
+    <div class="container tryon-grid">
+      <div class="tryon-panel">
+        <div class="section-index">ВИРТУАЛЬНАЯ ПРИМЕРКА</div>
+        <h2 id="tryon-title">Посмотри, как вещь<br><em>сидит именно на тебе</em></h2>
+        <p>Выбери тип фигуры и параметры — модель повторит твою фигуру. Ниже можно определить цветотип.</p>
+        <div class="tryon-block"><span>Тип фигуры</span>
+          <div class="shape-row" id="tryon-shape">${shapes.map(([label, key], i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-shape="${key}">${label}</button>`).join('')}</div>
+        </div>
+        <div class="tryon-sliders">
+          <label>Рост <output id="out-h">172</output> см<input type="range" id="in-h" min="140" max="210" value="172"></label>
+          <label>Грудь <output id="out-b">90</output> см<input type="range" id="in-b" min="60" max="140" value="90"></label>
+          <label>Талия <output id="out-t">66</output> см<input type="range" id="in-t" min="50" max="130" value="66"></label>
+          <label>Бёдра <output id="out-hp">94</output> см<input type="range" id="in-hp" min="70" max="150" value="94"></label>
+        </div>
+        <div class="tryon-block"><span>Размер</span>
+          <div class="size-row" id="tryon-size">${sizes.map(z => `<button type="button" class="${z === 'M' ? 'active' : ''}" data-size="${z}">${z}</button>`).join('')}</div>
+        </div>
+        <div class="tryon-block"><span>Цвет кожи</span>
+          <div class="swatch-row" id="tryon-skin">${skins.map((k, i) => `<button type="button" class="swatch ${i === 0 ? 'active' : ''}" data-skin="${i}" style="background:${k.c}" aria-label="${k.name}"></button>`).join('')}</div>
+        </div>
+        <div class="tryon-block"><span>Волосы</span>
+          <div class="swatch-row" id="tryon-hair">${hairs.map(([label, key, c], i) => `<button type="button" class="swatch ${i === 2 ? 'active' : ''}" data-hair="${key}" style="background:${c}" aria-label="${label}"></button>`).join('')}</div>
+        </div>
+        <p class="colortype" id="colortype"></p>
+        <button type="button" class="button tryon-render" id="tryon-render">Сгенерировать на моей фигуре</button>
+        <p class="tryon-note" id="tryon-note"></p>
+      </div>
+      <div class="tryon-figure">
+        <div class="tryon-card">
+          <img src="/assets/fit-model.webp" alt="Модель в примерке" id="tryon-img" width="900" height="491">
+          <div class="tryon-params"><strong>Параметры модели</strong><small id="tryon-caption"></small></div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderRewards() {
+  const level = 7, next = 3000;
+  $('#rw-level').textContent = `Уровень ${level} · Иконка стиля`;
+  $('#rw-bar').style.width = Math.min(100, state.xp / next * 100) + '%';
+  $('#rw-xp').textContent = `${state.xp} / ${next} баллов`;
+  $('#rw-tasks').innerHTML = TASKS.map(t => {
+    const ok = t.done >= t.total;
+    const claimed = state.claimed.includes(t.id);
+    const btn = claimed ? '<button class="button button-light" disabled>Получено</button>' : ok ? `<button class="button button-light" data-claim="${t.id}">Забрать награду</button>` : '<button class="button button-light" disabled>В процессе</button>';
+    return `<div class="task"><div><strong>${t.title}</strong><span>+${t.xp} баллов</span></div><div class="xp-bar"><span style="width:${Math.min(100, t.done / t.total * 100)}%"></span></div><small>${t.done}/${t.total}</small>${btn}</div>`;
+  }).join('');
+}
+
+function drawWheel(angle = 0) {
+  const n = SEGMENTS.length, step = 360 / n;
+  const pt = (r, a) => [r * Math.cos((a - 90) * Math.PI / 180), r * Math.sin((a - 90) * Math.PI / 180)];
+  const parts = SEGMENTS.map((label, i) => {
+    const a0 = i * step, a1 = (i + 1) * step;
+    const [x0, y0] = pt(96, a0), [x1, y1] = pt(96, a1);
+    const mid = (a0 + a1) / 2, [tx, ty] = pt(60, mid);
+    return `<path d="M0 0 L${x0} ${y0} A96 96 0 0 1 ${x1} ${y1} Z" fill="${SEG_COLORS[i]}" stroke="#faf8f1" stroke-width="1.5"/>` +
+      `<text x="${tx}" y="${ty}" transform="rotate(${mid} ${tx} ${ty})" text-anchor="middle" font-size="7.5" fill="${i === 0 || i === 2 || i === 4 ? '#fff' : '#4F1A1C'}" font-family="Manrope,sans-serif">${label}</text>`;
+  }).join('');
+  $('#wheel').innerHTML = `<g id="wheel-g" style="transform:rotate(${angle}deg);transition:transform 3.2s cubic-bezier(.17,.67,.2,1)">${parts}<circle r="10" fill="#faf8f1"/></g>`;
+}
+
+let wheelAngle = 0;
+function spin() {
+  const btn = $('#wheel-spin'); btn.disabled = true;
+  const idx = Math.floor(Math.random() * SEGMENTS.length);
+  const step = 360 / SEGMENTS.length;
+  wheelAngle += 360 * 5 + (360 - (idx * step + step / 2));
+  drawWheel(wheelAngle);
+  setTimeout(() => {
+    const r = PRIZES[idx];
+    $('#wheel-result').innerHTML = `<strong>${r.title}</strong><span>${r.text}</span>` +
+      (r.again ? `<button type="button" class="wheel-again" id="wheel-again">Крутить ещё раз</button>` : '');
+    btn.disabled = false;
+    const again = $('#wheel-again');
+    if (again) again.addEventListener('click', () => { $('#wheel-result').textContent = ''; spin(); });
+  }, 3300);
+}
+
+const SKIN_TYPES = ['Весна', 'Лето', 'Осень', 'Осень', 'Зима'];
+const HAIR_LABEL = { blonde: 'блонд', brown: 'русый', chestnut: 'каштан', black: 'чёрный', red: 'рыжий' };
+const SHAPE_LABEL = { hourglass: 'Песочные часы', triangle: 'Груша', oval: 'Яблоко', rectangle: 'Прямая', inverted: 'Треугольник' };
+const fit = { height: 172, bust: 90, waist: 66, hips: 94, bodyType: 'hourglass', size: 'M', skin: 0, hair: 'chestnut' };
+let fitLoggedIn = false;
+let fitSaveTimer = null;
+
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+function renderTryon() {
+  const h = fit.height, b = fit.bust, t = fit.waist, hp = fit.hips;
+  $('#out-h').textContent = h; $('#out-b').textContent = b; $('#out-t').textContent = t; $('#out-hp').textContent = hp;
+  $('#tryon-caption').textContent = `${h} см · ${b}/${t}/${hp} · ${fit.size} · ${SHAPE_LABEL[fit.bodyType]} · волосы: ${HAIR_LABEL[fit.hair]}`;
+  // Preview only: the model image is scaled from hips/bust relative to the base figure (94/90 cm).
+  const width = Math.max(0.9, Math.min(1.1, 1 + (hp - 94) / 400 + (b - 90) / 500));
+  const img = $('#tryon-img');
+  img.style.transform = `scaleX(${width.toFixed(3)})`;
+  img.style.transition = 'transform .35s ease';
+  $('#colortype').textContent = `Цветотип (демо): ${SKIN_TYPES[fit.skin]}. Подбор цветов в палитре ${SKIN_TYPES[fit.skin].toLowerCase()}.`;
+}
+
+function syncSelectors() {
+  $$('#tryon-shape button').forEach(el => el.classList.toggle('active', el.dataset.shape === fit.bodyType));
+  $$('#tryon-size button').forEach(el => el.classList.toggle('active', el.dataset.size === fit.size));
+  $$('#tryon-skin .swatch').forEach((el, k) => el.classList.toggle('active', k === fit.skin));
+  $$('#tryon-hair .swatch').forEach(el => el.classList.toggle('active', el.dataset.hair === fit.hair));
+  $('#in-h').value = fit.height; $('#in-b').value = fit.bust; $('#in-t').value = fit.waist; $('#in-hp').value = fit.hips;
+}
+
+function scheduleFitSave() {
+  if (!fitLoggedIn) return;
+  clearTimeout(fitSaveTimer);
+  fitSaveTimer = setTimeout(() => {
+    fetch('/api/fit/profile', {
+      method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ height: fit.height, bust: fit.bust, waist: fit.waist, hips: fit.hips, bodyType: fit.bodyType, size: fit.size, skin: ['light', 'fair', 'tan', 'brown', 'dark'][fit.skin], hair: fit.hair, colorType: ['spring', 'summer', 'autumn', 'autumn', 'winter'][fit.skin] }),
+    }).catch(() => {});
+  }, 600);
+}
+
+async function loadFitProfile() {
+  try {
+    const r = await fetch('/api/fit/profile', { credentials: 'same-origin' });
+    if (!r.ok) return;
+    fitLoggedIn = true;
+    const { profile } = await r.json();
+    if (!profile) return;
+    Object.assign(fit, { height: profile.height, bust: profile.bust, waist: profile.waist, hips: profile.hips, bodyType: profile.bodyType, size: profile.size, hair: profile.hair });
+    const skinIdx = ['light', 'fair', 'tan', 'brown', 'dark'].indexOf(profile.skin);
+    if (skinIdx !== -1) fit.skin = skinIdx;
+    syncSelectors(); renderTryon();
+  } catch (_) { /* not logged in or API unavailable: keep local preview */ }
+}
+
+async function renderFit() {
+  const note = $('#tryon-note');
+  note.textContent = 'Готовлю примерку…';
+  if (!fitLoggedIn) { note.textContent = 'Войди в аккаунт, чтобы сохранить параметры и сгенерировать примерку.'; return; }
+  scheduleFitSave();
+  try {
+    const r = await fetch('/api/fit/render', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { note.textContent = d.error || 'Не получилось построить примерку. Попробуй позже.'; return; }
+    note.textContent = d.mode === 'demo' ? 'Показан предпросмотр по твоим параметрам. Полная генерация по фото появится позже.' : 'Примерка готова.';
+    if (d.image) $('#tryon-img').src = d.image;
+  } catch (_) { note.textContent = 'Нет связи с сервером. Попробуй позже.'; }
+}
+
+function init() {
+  const host = document.getElementById('features-root');
+  if (!host) return;
+  host.innerHTML = tryonHTML() + rewardsHTML();
+  renderRewards(); drawWheel(0); syncSelectors(); renderTryon();
+  const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = !(d && d.user); fitLoggedIn = !!(d && d.user); if (fitLoggedIn) loadFitProfile(); })
+    .catch(() => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = true; });
+  checkSession();
+  window.addEventListener('capsule:session', checkSession);
+  host.addEventListener('click', e => {
+    const claim = e.target.closest('[data-claim]');
+    if (claim) {
+      const t = TASKS.find(x => x.id === claim.dataset.claim);
+      if (t && !state.claimed.includes(t.id)) { state.claimed.push(t.id); state.xp += t.xp; save(); renderRewards(); }
+      return;
+    }
+    if (e.target.closest('#wheel-spin')) return spin();
+    if (e.target.closest('#tryon-render')) return renderFit();
+    const shape = e.target.closest('[data-shape]');
+    if (shape) { fit.bodyType = shape.dataset.shape; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+    const size = e.target.closest('[data-size]');
+    if (size) { fit.size = size.dataset.size; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+    const hair = e.target.closest('[data-hair]');
+    if (hair) { fit.hair = hair.dataset.hair; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+    const skin = e.target.closest('[data-skin]');
+    if (skin) { fit.skin = +skin.dataset.skin; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+  });
+  host.addEventListener('input', e => {
+    const map = { 'in-h': 'height', 'in-b': 'bust', 'in-t': 'waist', 'in-hp': 'hips' };
+    if (map[e.target.id]) { fit[map[e.target.id]] = +e.target.value; renderTryon(); scheduleFitSave(); }
+  });
+}
+init();
