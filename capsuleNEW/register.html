@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регистрация и Вход — CAPSULE</title>
+  <meta name="description" content="Регистрация в CAPSULE: умный подбор капсул, примерка одежды по твоим параметрам и поиск лучшей цены.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon-Gl4W7vaO.ico">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #faf6f0;
+      background-image: radial-gradient(circle at 50% 25%, rgba(247, 219, 227, 0.45) 0%, transparent 70%);
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+    }
+    .register-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(235, 171, 173, 0.3);
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(10px);
+    }
+    .register-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #6E2427;
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+    .register-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #6E2427;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid #ebabad;
+      transition: all .2s ease;
+    }
+    .register-back-link:hover {
+      background: #6E2427;
+      color: #fff;
+    }
+    .register-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px 80px;
+      position: relative;
+    }
+    .standalone-auth-stage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding-top: 185px;
+    }
+    .register-footer {
+      text-align: center;
+      padding: 20px 16px;
+      font-size: 11px;
+      color: #8a5766;
+      border-top: 1px solid rgba(235, 171, 173, 0.25);
+    }
+    .register-footer a {
+      color: #6E2427;
+      text-decoration: underline;
+      margin: 0 8px;
+    }
+    @media (max-width: 760px) {
+      .standalone-auth-stage {
+        padding-top: 156px;
+      }
+    }
+    @media (max-width: 480px) {
+      .standalone-auth-stage {
+        padding-top: 148px;
+      }
+    }
+  </style>
+  <script type="module" crossorigin src="/assets/register-a7Y8xZUu.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/styles-u6OAjZfj.js">
+  <link rel="stylesheet" crossorigin href="/assets/styles-s6u2r1AN.css">
+</head>
+<body>
+  <!-- SVG Symbols needed -->
+  <svg hidden>
+    <defs>
+      <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M6 18L18 6"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-google" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.7 4.7 0 0 1-2 3v2.5h3.2c1.9-1.8 3-4.3 3-7.4ZM12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22ZM6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6ZM12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.3 2.6C7.2 7.7 9.4 6 12 6Z"/></symbol>
+      <symbol id="i-vk" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13.1 18.2c-6.2 0-9.7-4.3-9.9-11.4h3.1c.1 5.2 2.4 7.4 4.2 7.9V6.8h3v4.5c1.8-.2 3.6-2.2 4.2-4.5h3c-.5 2.8-2.4 4.8-3.8 5.6 1.4.7 3.6 2.4 4.4 5.8h-3.3c-.6-2.1-2.3-3.7-4.5-3.9v3.9h-.4Z"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m12 3-1.9 6.1L4 11l6.1 1.9L12 19l1.9-6.1L20 11l-6.1-1.9L12 3Z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="register-header">
+    <a href="/" class="register-brand">
+      <img src="/assets/logo-512-Bh2_ZIiF.webp" alt="CAPSULE" width="34" height="34" style="border-radius:8px">
+      <span>CAPSULE</span>
+    </a>
+    <a href="/" class="register-back-link">
+      <span>← На главную</span>
+    </a>
+  </header>
+
+  <main class="register-main">
+    <div class="standalone-auth-stage auth-modal" style="padding-top:0">
+      <div class="auth-shell">
+        <img class="auth-mascot" src="/assets/mascot-chains.webp" alt="Маскот CAPSULE" aria-hidden="true">
+        <div class="auth-card">
+          <div id="auth-form-view">
+            <h2 id="auth-title">Регистрация</h2>
+            <form id="auth-form">
+              <div class="auth-field">
+                <label class="sr-only" for="auth-email">Электронная почта</label>
+                <input id="auth-email" name="email" type="email" placeholder="Электронная почта (Email)" autocomplete="email" required maxlength="254">
+              </div>
+              <div class="auth-field password-field">
+                <label class="sr-only" for="auth-password">Пароль</label>
+                <input id="auth-password" name="password" type="password" placeholder="Придумайте пароль (Password)" autocomplete="new-password" minlength="8" required maxlength="128">
+                <button type="button" class="icon-button password-toggle" aria-label="Показать пароль" aria-pressed="false">
+                  <svg class="icon"><use href="#i-eye"/></svg>
+                </button>
+              </div>
+              <label class="consent-label" id="consent-label">
+                <input type="checkbox" id="auth-consent" required checked>
+                <span>Я принимаю <a href="/privacy.html" target="_blank" rel="noopener">политику конфиденциальности</a></span>
+              </label>
+              <p class="form-error" id="auth-error" role="alert" hidden></p>
+              <button class="auth-switch" id="auth-switch" type="button">У меня уже есть аккаунт</button>
+              <button class="auth-switch auth-forgot-btn" id="auth-forgot" type="button" hidden>Забыли пароль?</button>
+              <button class="button auth-submit" type="submit"><span>Зарегистрироваться</span></button>
+            </form>
+            <div class="auth-divider"><span>Или войдите через:</span></div>
+            <div class="social-buttons">
+              <button class="social-button" data-social="Google" aria-label="Войти через Google">
+                <svg class="icon"><use href="#i-google"/></svg>
+              </button>
+              <button class="social-button" data-social="VK" aria-label="Войти через VK">
+                <svg class="icon"><use href="#i-vk"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-wheel-view" id="auth-wheel-view" hidden>
+            <span class="auth-kicker">ДОБРО ПОЖАЛОВАТЬ В CAPSULE</span>
+            <h2 class="auth-wheel-title">Колесо фортуны</h2>
+            <p class="auth-wheel-sub">Крути колесо и забери свой гарантированный приветственный приз при регистрации:</p>
+            <div class="auth-wheel-container">
+              <div class="wheel-pointer-arrow" aria-hidden="true">▼</div>
+              <svg id="auth-wheel-svg" viewBox="-110 -110 220 220" aria-label="Колесо фортуны"></svg>
+            </div>
+            <button type="button" class="button button-wine auth-wheel-spin-btn" id="auth-wheel-spin">
+              <svg class="icon"><use href="#i-sparkle"/></svg>
+              <span>Крутить колесо</span>
+            </button>
+            <div id="auth-wheel-result" class="auth-wheel-result" hidden></div>
+            <div class="auth-wheel-actions" id="auth-wheel-actions" hidden>
+              <a href="/#profile" class="button button-wine" id="auth-to-profile" style="text-decoration:none">
+                <span>Перейти в профиль к наградам</span>
+                <svg class="icon"><use href="#i-arrow"/></svg>
+              </a>
+              <a href="/" class="button button-outline" style="text-decoration:none">
+                <span>За покупками</span>
+              </a>
+            </div>
+            <small class="wheel-note">Демо: призы выпадают случайно. Реальные скидки появятся после подключения магазинов.</small>
+          </div>
+
+          <!-- Лапы маскота -->
+          <img class="auth-paw auth-paw-left" src="/assets/mascot-chains.webp" alt="" aria-hidden="true">
+          <img class="auth-paw auth-paw-right" src="/assets/mascot-chains.webp" alt="" aria-hidden="true">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Google One-Tap / Account Picker Modal -->
+  <!-- Google Sign-In Modal -->
+  <dialog class="modal social-auth-modal" id="google-auth-dialog" aria-labelledby="google-auth-title">
+    <button class="icon-button modal-close" data-close aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="social-provider-badge google">
+      <svg class="icon" style="width:28px;height:28px"><use href="#i-google"/></svg>
+    </div>
+    <h3 id="google-auth-title">Вход через Google</h3>
+    <p>Войдите со своим аккаунтом Google для синхронизации находок и капсул</p>
+    <form class="social-auth-custom-form" id="google-custom-form">
+      <label for="google-custom-email">Электронная почта (Gmail) или телефон</label>
+      <input type="text" id="google-custom-email" placeholder="example@gmail.com" autocomplete="email" required>
+      <button type="submit" class="button button-wine" style="width:100%;min-height:42px;font-size:13px;margin-top:8px;">Продолжить с Google</button>
+    </form>
+  </dialog>
+
+  <!-- VK ID Sign-In Modal -->
+  <dialog class="modal social-auth-modal" id="vk-auth-dialog" aria-labelledby="vk-auth-title">
+    <button class="icon-button modal-close" data-close aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="social-provider-badge vk">
+      <svg class="icon" style="width:28px;height:28px;color:#fff"><use href="#i-vk"/></svg>
+    </div>
+    <h3 id="vk-auth-title">Вход через VK ID</h3>
+    <p>Безопасная авторизация через единый аккаунт VK ID</p>
+    <form class="social-auth-custom-form" id="vk-custom-form">
+      <label for="vk-custom-name">Телефон или Email от страницы ВКонтакте</label>
+      <input type="text" id="vk-custom-name" placeholder="+375 (XX) XXX-XX-XX или email" autocomplete="username" required>
+      <button type="submit" class="button button-wine" style="width:100%;min-height:42px;font-size:13px;background:#0077ff;margin-top:8px;">Войти через VK ID</button>
+    </form>
+  </dialog>
+
+  <footer class="register-footer">
+    <span>© 2026 CAPSULE. Все права защищены.</span>
+    <a href="/privacy.html" target="_blank" rel="noopener">Политика конфиденциальности</a>
+    <a href="/terms.html" target="_blank" rel="noopener">Пользовательское соглашение</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg class="icon"><use href="#i-check"/></svg>
+    <span></span>
+  </div>
+
+</body>
+</html>
