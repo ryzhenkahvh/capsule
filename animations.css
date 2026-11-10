@@ -396,3 +396,5 @@
 .brands-ref .brand-wordmark.wordmark-majorka img{width:142px;height:34px}
 .brands-ref .brand-wordmark.wordmark-love img{width:92px;height:97px}
 .brands-ref .brand-wordmark.wordmark-solo img{width:115px;height:82px}
+/* Round 6m: background gradient, light left to darker right (measured against image-155) */
+.brands-section.brands-ref{background:linear-gradient(90deg,#c9a2a6 0%,#bc9095 55%,#b07f86 100%)!important}
