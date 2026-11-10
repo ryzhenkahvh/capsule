@@ -520,6 +520,7 @@ function openInfo(type) {
 }
 
 function clearUpload() {
+  document.querySelectorAll('.fit-ai-status').forEach(el => { el.textContent = ''; });
   if (selectedPhoto?.url) URL.revokeObjectURL(selectedPhoto.url);
   selectedPhoto = null;
   selectedFile = null;
@@ -589,6 +590,7 @@ function acceptPhoto(file) {
     if ($('#upload-dialog').open && !searchBusy) {
       selectedPhoto = { url, name: file.name, sample: false };
       selectedFile = file;
+      document.dispatchEvent(new CustomEvent('capsule:photo', { detail: { url, sample: false } }));
       $('#preview-image').src = url;
       $('#preview-filename').textContent = file.name;
       $('#upload-placeholder').hidden = true;

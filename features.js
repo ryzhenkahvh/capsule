@@ -86,6 +86,7 @@ function fitControlsHTML() {
           <div class="swatch-row fit-hair">${FIT_HAIRS.map(([label, key, c]) => `<button type="button" class="swatch" data-hair="${key}" style="background:${c}" aria-label="${label}"></button>`).join('')}</div>
         </div>
         <p class="colortype fit-colortype"></p>
+        <p class="fit-ai-status" role="status" aria-live="polite"></p>
   </div>`;
 }
 
@@ -218,6 +219,7 @@ async function loadFitProfile() {
     fitLoggedIn = true;
     const { profile } = await r.json();
     if (!profile) return;
+    if (profile.height) markHeightSet();
     Object.assign(fit, { height: profile.height, bust: profile.bust, waist: profile.waist, hips: profile.hips, bodyType: profile.bodyType, size: profile.size, hair: profile.hair });
     const skinIdx = ['light', 'fair', 'tan', 'brown', 'dark'].indexOf(profile.skin);
     if (skinIdx !== -1) fit.skin = skinIdx;
@@ -254,8 +256,46 @@ function onFitClick(e) {
 
 function onFitInput(e) {
   const key = IN_MAP[e.target.dataset.in];
-  if (key) { fit[key] = +e.target.value; renderTryon(); scheduleFitSave(); }
+  if (key) {
+    fit[key] = +e.target.value; renderTryon(); scheduleFitSave();
+    if (key === 'height') markHeightSet();
+  }
 }
+
+// The AI estimate needs the user's real height. Remember when the user has entered it.
+const HEIGHT_FLAG = 'capsule-fit-height-set';
+function markHeightSet() { try { localStorage.setItem(HEIGHT_FLAG, '1'); } catch (_) {} }
+function heightIsSet() { try { return localStorage.getItem(HEIGHT_FLAG) === '1'; } catch (_) { return false; } }
+
+function setFitStatus(text, tone = '') {
+  $$('.fit-ai-status').forEach(el => { el.textContent = text; el.dataset.tone = tone; });
+}
+
+// Runs the on-device body analysis for a photo the user uploaded (not for sample products).
+let fitAiRunId = 0;
+async function runFitAnalysis(url) {
+  const runId = ++fitAiRunId;
+  if (!heightIsSet()) {
+    setFitStatus('Укажи свой рост выше: от него ИИ считает объёмы по фото.', 'warn');
+    const input = document.getElementById('in-h');
+    if (input) input.focus();
+    return;
+  }
+  try {
+    const { analyzePhoto } = await import('./body-ai.js');
+    const result = await analyzePhoto(url, fit.height, msg => { if (runId === fitAiRunId) setFitStatus(msg); });
+    if (runId !== fitAiRunId) return;
+    if (!result.ok) { setFitStatus(result.reason, 'warn'); return; }
+    Object.assign(fit, { bust: result.bust, waist: result.waist, hips: result.hips, bodyType: result.bodyType });
+    syncSelectors(); renderTryon(); scheduleFitSave();
+    const shape = SHAPE_LABEL[result.bodyType];
+    const note = (result.warnings || []).join(' ');
+    setFitStatus(`ИИ оценил фигуру: ${shape}, ${result.bust}/${result.waist}/${result.hips} см. Это оценка по фото, проверь и поправь вручную.${note ? ' ' + note : ''}`, 'ok');
+  } catch (err) {
+    if (runId === fitAiRunId) setFitStatus('Не удалось запустить распознавание. Проверь интернет и попробуй ещё раз.', 'warn');
+  }
+}
+document.addEventListener('capsule:photo', e => { if (!e.detail.sample) runFitAnalysis(e.detail.url); });
 
 
 // Rewards live only in the user's profile (account dialog), not on the main page.
