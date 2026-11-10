@@ -378,3 +378,21 @@
 .brands-ref .brand-wordmark.wordmark-sign img{max-height:52px;max-width:120px}
 .brands-ref .brand-wordmark.wordmark-cllee img{max-height:40px;max-width:170px}
 @media(max-width:600px){.brands-ref .brands-copy h2{font-size:30px}}
+/* Round 6j: measured against image-155 (mean bg ~206,166,167; logo boxes) */
+.brands-section.brands-ref{background:linear-gradient(100deg,#eec0c2 0%,#dba3a8 50%,#c88c93 100%)}
+.brands-section.brands-ref::before{mix-blend-mode:normal;opacity:.28}
+.brands-ref .brand-wordmark.wordmark-love{height:100px}
+.brands-ref .brand-wordmark.wordmark-love img{max-height:100px;max-width:100px}
+.brands-ref .brand-wordmark.wordmark-time{height:64px}
+.brands-ref .brand-wordmark.wordmark-time img{max-height:50px;max-width:160px}
+.brands-ref .brand-wordmark.wordmark-majorka img{max-height:44px;max-width:160px}
+.brands-ref .brand-wordmark.wordmark-solo img{max-height:70px;max-width:130px}
+/* Round 6k: red channel closer to reference (206,166,167) */
+.brands-section.brands-ref{background:linear-gradient(100deg,#e2b0b2 0%,#d69aa0 50%,#c48790 100%)}
+/* Round 6l: tight logo crops, sized to the reference boxes (image-155, px) */
+.brands-ref .brand-wordmark img{width:auto;height:auto;max-width:none;max-height:none;object-fit:contain}
+.brands-ref .brand-wordmark.wordmark-shevchik img{width:74px;height:28px}
+.brands-ref .brand-wordmark.wordmark-mod img{width:78px;height:28px}
+.brands-ref .brand-wordmark.wordmark-majorka img{width:142px;height:34px}
+.brands-ref .brand-wordmark.wordmark-love img{width:92px;height:97px}
+.brands-ref .brand-wordmark.wordmark-solo img{width:115px;height:82px}
