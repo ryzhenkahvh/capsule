@@ -39,7 +39,7 @@
 .hero-editorial .hero-bottom>.container{width:100%;max-width:none;justify-content:flex-start;gap:0;padding:0}
 .ticker-group{display:flex;align-items:center;justify-content:space-around;gap:34px;flex:0 0 auto;min-width:100%;padding-inline:34px}
 @keyframes ticker-scroll{to{transform:translateX(-50%)}}
-.hero-bottom.is-marquee>.container{width:max-content;animation:ticker-scroll 38s linear infinite}
+.hero-bottom.is-marquee>.container{width:max-content;animation:ticker-scroll 14s linear infinite}
 .hero-bottom.is-marquee:hover>.container{animation-play-state:paused}
 
 /* Staggered reveals */
@@ -98,7 +98,7 @@
 
 @media(max-width:760px){
  .ticker-group{gap:20px;padding-inline:20px}
- .hero-bottom.is-marquee>.container{animation-duration:30s}
+ .hero-bottom.is-marquee>.container{animation-duration:12s}
  .small-polaroid,.buyer-polaroid,.review-card,.specs-card{animation-duration:9s}
 }
 @media(prefers-reduced-motion:reduce){
