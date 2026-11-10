@@ -318,3 +318,9 @@
   .about-editorial-image>img.about-mascot{width:100%!important}
   .about-benefits{max-width:none}
 }
+/* Round 6b: fitting controls inside the photo-search dialog (light background) */
+.upload-fit{margin:18px 0 6px;text-align:left}
+.upload-fit .upload-fit-intro{color:#6E2427;font-size:13px;line-height:1.5;margin:0 0 12px}
+.upload-fit .tryon-block>span,.upload-fit .tryon-sliders label,.upload-fit .tryon-sliders output,.upload-fit .colortype{color:#6E2427}
+.upload-fit .tryon-block{margin-top:14px}
+.upload-fit .colortype{font-size:12px;margin:12px 0 0}

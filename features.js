@@ -51,17 +51,45 @@ function rewardsHTML() {
   </section>`;
 }
 
+const FIT_SHAPES = [['Песочные часы', 'hourglass'], ['Груша', 'triangle'], ['Яблоко', 'oval'], ['Прямая', 'rectangle'], ['Треугольник', 'inverted']];
+const FIT_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+const FIT_HAIRS = [['Блонд', 'blonde', '#E0C27A'], ['Русый', 'brown', '#A8794A'], ['Каштан', 'chestnut', '#7A4A2A'], ['Чёрный', 'black', '#1E1A19'], ['Рыжий', 'red', '#B5532E']];
+const FIT_SKINS = [
+  { c: '#F6DCC8', name: 'светлый, тёплый' },
+  { c: '#EED0BC', name: 'светлый, холодный' },
+  { c: '#C98E66', name: 'средний, тёплый' },
+  { c: '#8D5A3B', name: 'тёмный, тёплый' },
+  { c: '#4A2C20', name: 'тёмный, холодный' },
+];
+
+// Fitting controls, shared by the virtual fitting section and the photo-search dialog.
+// Identified by classes and data attributes only (no ids), so the same markup can appear twice.
+function fitControlsHTML() {
+  return `
+  <div class="fit-controls">
+        <div class="tryon-block"><span>Тип фигуры</span>
+          <div class="shape-row fit-shape">${FIT_SHAPES.map(([label, key]) => `<button type="button" data-shape="${key}">${label}</button>`).join('')}</div>
+        </div>
+        <div class="tryon-sliders">
+          <label>Рост <output data-out="h">172</output> см<input type="range" data-in="h" min="140" max="210" value="172"></label>
+          <label>Грудь <output data-out="b">90</output> см<input type="range" data-in="b" min="60" max="140" value="90"></label>
+          <label>Талия <output data-out="t">66</output> см<input type="range" data-in="t" min="50" max="130" value="66"></label>
+          <label>Бёдра <output data-out="hp">94</output> см<input type="range" data-in="hp" min="70" max="150" value="94"></label>
+        </div>
+        <div class="tryon-block"><span>Размер</span>
+          <div class="size-row fit-size">${FIT_SIZES.map(z => `<button type="button" data-size="${z}">${z}</button>`).join('')}</div>
+        </div>
+        <div class="tryon-block"><span>Цвет кожи</span>
+          <div class="swatch-row fit-skin">${FIT_SKINS.map((k, i) => `<button type="button" class="swatch" data-skin="${i}" style="background:${k.c}" aria-label="${k.name}"></button>`).join('')}</div>
+        </div>
+        <div class="tryon-block"><span>Волосы</span>
+          <div class="swatch-row fit-hair">${FIT_HAIRS.map(([label, key, c]) => `<button type="button" class="swatch" data-hair="${key}" style="background:${c}" aria-label="${label}"></button>`).join('')}</div>
+        </div>
+        <p class="colortype fit-colortype"></p>
+  </div>`;
+}
+
 function tryonHTML() {
-  const shapes = [['Песочные часы', 'hourglass'], ['Груша', 'triangle'], ['Яблоко', 'oval'], ['Прямая', 'rectangle'], ['Треугольник', 'inverted']];
-  const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-  const hairs = [['Блонд', 'blonde', '#E0C27A'], ['Русый', 'brown', '#A8794A'], ['Каштан', 'chestnut', '#7A4A2A'], ['Чёрный', 'black', '#1E1A19'], ['Рыжий', 'red', '#B5532E']];
-  const skins = [
-    { c: '#F6DCC8', name: 'светлый, тёплый', i: 0 },
-    { c: '#EED0BC', name: 'светлый, холодный', i: 1 },
-    { c: '#C98E66', name: 'средний, тёплый', i: 2 },
-    { c: '#8D5A3B', name: 'тёмный, тёплый', i: 3 },
-    { c: '#4A2C20', name: 'тёмный, холодный', i: 4 },
-  ];
   return `
   <section class="tryon section" id="tryon" aria-labelledby="tryon-title">
     <div class="container tryon-grid">
@@ -69,32 +97,14 @@ function tryonHTML() {
         <div class="section-index">ВИРТУАЛЬНАЯ ПРИМЕРКА</div>
         <h2 id="tryon-title">Посмотри, как вещь<br><em>сидит именно на тебе</em></h2>
         <p>Выбери тип фигуры и параметры — модель повторит твою фигуру. Ниже можно определить цветотип.</p>
-        <div class="tryon-block"><span>Тип фигуры</span>
-          <div class="shape-row" id="tryon-shape">${shapes.map(([label, key], i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-shape="${key}">${label}</button>`).join('')}</div>
-        </div>
-        <div class="tryon-sliders">
-          <label>Рост <output id="out-h">172</output> см<input type="range" id="in-h" min="140" max="210" value="172"></label>
-          <label>Грудь <output id="out-b">90</output> см<input type="range" id="in-b" min="60" max="140" value="90"></label>
-          <label>Талия <output id="out-t">66</output> см<input type="range" id="in-t" min="50" max="130" value="66"></label>
-          <label>Бёдра <output id="out-hp">94</output> см<input type="range" id="in-hp" min="70" max="150" value="94"></label>
-        </div>
-        <div class="tryon-block"><span>Размер</span>
-          <div class="size-row" id="tryon-size">${sizes.map(z => `<button type="button" class="${z === 'M' ? 'active' : ''}" data-size="${z}">${z}</button>`).join('')}</div>
-        </div>
-        <div class="tryon-block"><span>Цвет кожи</span>
-          <div class="swatch-row" id="tryon-skin">${skins.map((k, i) => `<button type="button" class="swatch ${i === 0 ? 'active' : ''}" data-skin="${i}" style="background:${k.c}" aria-label="${k.name}"></button>`).join('')}</div>
-        </div>
-        <div class="tryon-block"><span>Волосы</span>
-          <div class="swatch-row" id="tryon-hair">${hairs.map(([label, key, c], i) => `<button type="button" class="swatch ${i === 2 ? 'active' : ''}" data-hair="${key}" style="background:${c}" aria-label="${label}"></button>`).join('')}</div>
-        </div>
-        <p class="colortype" id="colortype"></p>
+        ${fitControlsHTML()}
         <button type="button" class="button tryon-render" id="tryon-render">Сгенерировать на моей фигуре</button>
         <p class="tryon-note" id="tryon-note"></p>
       </div>
       <div class="tryon-figure">
         <div class="tryon-card">
           <img src="/assets/fit-model.webp" alt="Модель в примерке" id="tryon-img" width="900" height="491">
-          <div class="tryon-params"><strong>Параметры модели</strong><small id="tryon-caption"></small></div>
+          <div class="tryon-params"><strong>Параметры модели</strong><small class="fit-caption"></small></div>
         </div>
       </div>
     </div>
@@ -155,22 +165,26 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 function renderTryon() {
   const h = fit.height, b = fit.bust, t = fit.waist, hp = fit.hips;
-  $('#out-h').textContent = h; $('#out-b').textContent = b; $('#out-t').textContent = t; $('#out-hp').textContent = hp;
-  $('#tryon-caption').textContent = `${h} см · ${b}/${t}/${hp} · ${fit.size} · ${SHAPE_LABEL[fit.bodyType]} · волосы: ${HAIR_LABEL[fit.hair]}`;
+  $$('[data-out="h"]').forEach(el => { el.textContent = h; });
+  $$('[data-out="b"]').forEach(el => { el.textContent = b; });
+  $$('[data-out="t"]').forEach(el => { el.textContent = t; });
+  $$('[data-out="hp"]').forEach(el => { el.textContent = hp; });
+  const caption = `${h} см · ${b}/${t}/${hp} · ${fit.size} · ${SHAPE_LABEL[fit.bodyType]} · волосы: ${HAIR_LABEL[fit.hair]}`;
+  $$('.fit-caption').forEach(el => { el.textContent = caption; });
   // Preview only: the model image is scaled from hips/bust relative to the base figure (94/90 cm).
   const width = Math.max(0.9, Math.min(1.1, 1 + (hp - 94) / 400 + (b - 90) / 500));
-  const img = $('#tryon-img');
-  img.style.transform = `scaleX(${width.toFixed(3)})`;
-  img.style.transition = 'transform .35s ease';
-  $('#colortype').textContent = `Цветотип (демо): ${SKIN_TYPES[fit.skin]}. Подбор цветов в палитре ${SKIN_TYPES[fit.skin].toLowerCase()}.`;
+  const img = document.getElementById('tryon-img');
+  if (img) { img.style.transform = `scaleX(${width.toFixed(3)})`; img.style.transition = 'transform .35s ease'; }
+  const colortype = `Цветотип (демо): ${SKIN_TYPES[fit.skin]}. Подбор цветов в палитре ${SKIN_TYPES[fit.skin].toLowerCase()}.`;
+  $$('.fit-colortype').forEach(el => { el.textContent = colortype; });
 }
 
 function syncSelectors() {
-  $$('#tryon-shape button').forEach(el => el.classList.toggle('active', el.dataset.shape === fit.bodyType));
-  $$('#tryon-size button').forEach(el => el.classList.toggle('active', el.dataset.size === fit.size));
-  $$('#tryon-skin .swatch').forEach((el, k) => el.classList.toggle('active', k === fit.skin));
-  $$('#tryon-hair .swatch').forEach(el => el.classList.toggle('active', el.dataset.hair === fit.hair));
-  $('#in-h').value = fit.height; $('#in-b').value = fit.bust; $('#in-t').value = fit.waist; $('#in-hp').value = fit.hips;
+  $$('.fit-shape [data-shape]').forEach(el => el.classList.toggle('active', el.dataset.shape === fit.bodyType));
+  $$('.fit-size [data-size]').forEach(el => el.classList.toggle('active', el.dataset.size === fit.size));
+  $$('.fit-skin [data-skin]').forEach(el => el.classList.toggle('active', +el.dataset.skin === fit.skin));
+  $$('.fit-hair [data-hair]').forEach(el => el.classList.toggle('active', el.dataset.hair === fit.hair));
+  $$('[data-in]').forEach(el => { el.value = fit[IN_MAP[el.dataset.in]]; });
 }
 
 function scheduleFitSave() {
@@ -212,10 +226,30 @@ async function renderFit() {
   } catch (_) { note.textContent = 'Нет связи с сервером. Попробуй позже.'; }
 }
 
+const IN_MAP = { h: 'height', b: 'bust', t: 'waist', hp: 'hips' };
+
+function onFitClick(e) {
+  const shape = e.target.closest('[data-shape]');
+  if (shape) { fit.bodyType = shape.dataset.shape; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+  const size = e.target.closest('[data-size]');
+  if (size) { fit.size = size.dataset.size; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+  const hair = e.target.closest('[data-hair]');
+  if (hair) { fit.hair = hair.dataset.hair; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+  const skin = e.target.closest('[data-skin]');
+  if (skin) { fit.skin = +skin.dataset.skin; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+}
+
+function onFitInput(e) {
+  const key = IN_MAP[e.target.dataset.in];
+  if (key) { fit[key] = +e.target.value; renderTryon(); scheduleFitSave(); }
+}
+
 function init() {
   const host = document.getElementById('features-root');
   if (!host) return;
   host.innerHTML = tryonHTML() + rewardsHTML();
+  const uploadFit = document.getElementById('upload-fit');
+  if (uploadFit) uploadFit.innerHTML = '<p class="upload-fit-intro">Расскажи о себе — и мы подберём вещи под твою фигуру и цвет.</p>' + fitControlsHTML();
   renderRewards(); drawWheel(0); syncSelectors(); renderTryon();
   const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : null))
@@ -232,18 +266,15 @@ function init() {
     }
     if (e.target.closest('#wheel-spin')) return spin();
     if (e.target.closest('#tryon-render')) return renderFit();
-    const shape = e.target.closest('[data-shape]');
-    if (shape) { fit.bodyType = shape.dataset.shape; syncSelectors(); renderTryon(); return scheduleFitSave(); }
-    const size = e.target.closest('[data-size]');
-    if (size) { fit.size = size.dataset.size; syncSelectors(); renderTryon(); return scheduleFitSave(); }
-    const hair = e.target.closest('[data-hair]');
-    if (hair) { fit.hair = hair.dataset.hair; syncSelectors(); renderTryon(); return scheduleFitSave(); }
-    const skin = e.target.closest('[data-skin]');
-    if (skin) { fit.skin = +skin.dataset.skin; syncSelectors(); renderTryon(); return scheduleFitSave(); }
+    onFitClick(e);
   });
-  host.addEventListener('input', e => {
-    const map = { 'in-h': 'height', 'in-b': 'bust', 'in-t': 'waist', 'in-hp': 'hips' };
-    if (map[e.target.id]) { fit[map[e.target.id]] = +e.target.value; renderTryon(); scheduleFitSave(); }
-  });
+  host.addEventListener('input', onFitInput);
+  // The photo-search dialog carries the same fitting controls.
+  const dialog = document.getElementById('upload-dialog');
+  if (dialog) {
+    dialog.addEventListener('click', onFitClick);
+    dialog.addEventListener('input', onFitInput);
+  }
 }
+
 init();
