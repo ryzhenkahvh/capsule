@@ -353,6 +353,7 @@ function updateAccount() {
   $('#account-button').innerHTML = user ? `${escapeHTML(user.name.slice(0, 14))} ${icon('heart')}` : `Войти ${icon('arrow')}`;
   $('#account-button').dataset.action = user ? 'account' : 'login';
   $('#account-button').setAttribute('aria-label', user ? `Аккаунт: ${user.name}` : 'Войти в CAPSULE');
+  document.querySelectorAll('.footer-login').forEach(b => { b.style.display = user ? 'none' : ''; });
 }
 
 function setAuthMode(mode) {
@@ -514,6 +515,7 @@ function openInfo(type) {
   }
   $('#info-title').textContent = title;
   $('#info-content').innerHTML = content;
+  if (type === 'account' && user && window.capsuleRewards) window.capsuleRewards.mount($('#info-content'));
   openDialog('info-dialog');
 }
 

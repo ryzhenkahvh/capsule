@@ -324,3 +324,9 @@
 .upload-fit .tryon-block>span,.upload-fit .tryon-sliders label,.upload-fit .tryon-sliders output,.upload-fit .colortype{color:#6E2427}
 .upload-fit .tryon-block{margin-top:14px}
 .upload-fit .colortype{font-size:12px;margin:12px 0 0}
+/* Round 6c: rewards inside the profile dialog (single column, card on light background) */
+.info-modal .rewards-profile{background:#4f1d21;color:#fff5f0;border-radius:16px;padding:22px 18px;margin-top:22px;width:100%;box-sizing:border-box;overflow:hidden}
+.info-modal .rewards-profile .container{width:100%;max-width:none;padding:0;margin:0;display:block}
+.info-modal .rewards-profile .rewards-grid{display:grid!important;grid-template-columns:1fr!important;gap:22px!important;width:100%}
+.info-modal .rewards-profile svg{max-width:100%;height:auto}
+.info-modal .rewards-profile #wheel{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}

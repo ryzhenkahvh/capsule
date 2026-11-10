@@ -22,7 +22,7 @@ const SEG_COLORS = ['#6E2427', '#EBABAD', '#4F1A1C', '#FFD3D5', '#8E3A3D', '#D98
 
 function rewardsHTML() {
   return `
-  <section class="rewards section" id="rewards" aria-labelledby="rewards-title" hidden>
+  <div class="rewards rewards-profile" id="rewards" aria-labelledby="rewards-title">
     <div class="container rewards-grid">
       <div class="rewards-copy">
         <div class="section-index">ДОСТИЖЕНИЯ И БОНУСЫ</div>
@@ -48,7 +48,7 @@ function rewardsHTML() {
         </div>
       </div>
     </div>
-  </section>`;
+  </div>`;
 }
 
 const FIT_SHAPES = [['Песочные часы', 'hourglass'], ['Груша', 'triangle'], ['Яблоко', 'oval'], ['Прямая', 'rectangle'], ['Треугольник', 'inverted']];
@@ -244,20 +244,12 @@ function onFitInput(e) {
   if (key) { fit[key] = +e.target.value; renderTryon(); scheduleFitSave(); }
 }
 
-function init() {
-  const host = document.getElementById('features-root');
-  if (!host) return;
-  host.innerHTML = tryonHTML() + rewardsHTML();
-  const uploadFit = document.getElementById('upload-fit');
-  if (uploadFit) uploadFit.innerHTML = '<p class="upload-fit-intro">Расскажи о себе — и мы подберём вещи под твою фигуру и цвет.</p>' + fitControlsHTML();
-  renderRewards(); drawWheel(0); syncSelectors(); renderTryon();
-  const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
-    .then(r => (r.ok ? r.json() : null))
-    .then(d => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = false; fitLoggedIn = !!(d && d.user); if (fitLoggedIn) loadFitProfile(); })
-    .catch(() => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = false; fitLoggedIn = false; });
-  checkSession();
-  window.addEventListener('capsule:session', checkSession);
-  host.addEventListener('click', e => {
+
+// Rewards live only in the user's profile (account dialog), not on the main page.
+function mountRewards(el) {
+  el.innerHTML = rewardsHTML();
+  renderRewards(); drawWheel(0);
+  el.onclick = e => {
     const claim = e.target.closest('[data-claim]');
     if (claim) {
       const t = TASKS.find(x => x.id === claim.dataset.claim);
@@ -265,6 +257,24 @@ function init() {
       return;
     }
     if (e.target.closest('#wheel-spin')) return spin();
+  };
+}
+window.capsuleRewards = { mount: mountRewards };
+
+function init() {
+  const host = document.getElementById('features-root');
+  if (!host) return;
+  host.innerHTML = tryonHTML();
+  const uploadFit = document.getElementById('upload-fit');
+  if (uploadFit) uploadFit.innerHTML = '<p class="upload-fit-intro">Расскажи о себе — и мы подберём вещи под твою фигуру и цвет.</p>' + fitControlsHTML();
+  syncSelectors(); renderTryon();
+  const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(d => { const sec = document.getElementById('rewards'); fitLoggedIn = !!(d && d.user); if (fitLoggedIn) loadFitProfile(); })
+    .catch(() => { const sec = document.getElementById('rewards'); fitLoggedIn = false; });
+  checkSession();
+  window.addEventListener('capsule:session', checkSession);
+  host.addEventListener('click', e => {
     if (e.target.closest('#tryon-render')) return renderFit();
     onFitClick(e);
   });
