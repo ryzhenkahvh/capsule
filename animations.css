@@ -398,3 +398,41 @@
 .brands-ref .brand-wordmark.wordmark-solo img{width:115px;height:82px}
 /* Round 6m: background gradient, light left to darker right (measured against image-155) */
 .brands-section.brands-ref{background:linear-gradient(90deg,#c9a2a6 0%,#bc9095 55%,#b07f86 100%)!important}
+/* Round 6n: fitted to image-155 (side-by-side comparison) */
+.brands-section.brands-ref{padding:36px 0 40px;background:linear-gradient(90deg,#c9a4a5 0%,#bf979b 50%,#b08589 100%)!important}
+.brands-section.brands-ref::before{opacity:.12!important}
+.brands-ref .brands-inner{grid-template-columns:330px minmax(0,1fr);padding-left:62px}
+.brands-ref .brands-copy{min-height:148px;padding:0 40px 0 0}
+.brands-ref .brands-copy h2{font-size:31px;line-height:1.12;font-weight:500;margin:0 0 16px}
+.brands-ref .brands-copy p{font-size:15px;line-height:1.55;max-width:250px}
+.brands-ref .brand-wall{gap:48px 26px;padding-left:40px;padding-right:62px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.brands-ref .brand-wordmark{height:auto;min-height:52px}
+.brands-ref .brand-wordmark img{width:auto!important;height:auto!important;max-width:none!important;max-height:none!important}
+.brands-ref .brand-wordmark.wordmark-shevchik img{width:143px!important}
+.brands-ref .brand-wordmark.wordmark-mod img{width:137px!important}
+.brands-ref .brand-wordmark.wordmark-majorka img{width:144px!important}
+.brands-ref .brand-wordmark.wordmark-time img{width:103px!important}
+.brands-ref .brand-wordmark.wordmark-love img{width:88px!important}
+.brands-ref .brand-wordmark.wordmark-solo img{width:122px!important}
+.brands-ref .brand-wordmark.wordmark-sign img{width:110px!important}
+.brands-ref .brand-wordmark.wordmark-cllee img{width:112px!important}
+.brands-ref .brand-more{padding-right:0}
+/* Round 6o: rows as in image-155: 4 logos, then 4 logos + "и другие"; left/right insets and divider height matched */
+.brands-ref .brands-inner{padding-left:14px}
+.brands-ref .brands-copy{height:148px;min-height:0;justify-content:center}
+.brands-ref .brand-wall{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:48px;padding:0 6px 0 70px;gap:0}
+.brands-ref .brand-break{flex-basis:100%;height:0}
+.brands-ref .brand-wordmark{flex:0 0 auto;width:auto;height:auto;min-height:0}
+.brands-ref .brand-more{flex:0 0 auto;margin-left:0}
+/* Round 6p: row break after the fourth logo; vertical rhythm closer to image-155 (276px tall) */
+.brands-section.brands-ref{padding:46px 0 50px}
+.brands-ref .brand-wall{row-gap:62px}
+/* Round 6q: remove the old 118px button height so the two rows sit as in image-155 */
+.brands-section.brands-ref .brand-wall .brand-wordmark{height:auto!important;min-height:0!important}
+/* Round 6r: single vertical gap between brand rows (matches image-155 row spacing) */
+.brands-ref .brand-wall{row-gap:0!important}
+.brands-ref .brand-break{flex-basis:100%;height:66px;margin:0}
+.brands-section.brands-ref{padding:44px 0 44px}
+/* Round 6s: title and body text sized to image-155 */
+.brands-ref .brands-copy h2{font-size:36px;line-height:1.1}
+.brands-ref .brands-copy p{font-size:16px;line-height:1.5;max-width:220px}
