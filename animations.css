@@ -354,3 +354,27 @@
 .brands-section .brand-wordmark{width:100%;height:118px;padding:0}
 .brands-section .brand-wordmark img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center}
 @media(max-width:600px){.brands-section .brand-wordmark{height:84px}.brands-section .brand-wordmark img{max-height:none}}
+/* Round 6h: brands block exactly as reference image-155 (leopard background, white logos, divider, "и другие") */
+.brands-section.brands-ref{position:relative;padding:44px 0;color:#fff;background:linear-gradient(100deg,#e7b3b6 0%,#c98a92 45%,#a86a72 100%)}
+.brands-section.brands-ref::before{content:"";position:absolute;inset:0;background:url('/assets/leopard-pink.webp') center/cover;opacity:.55;mix-blend-mode:multiply;pointer-events:none}
+.brands-section.brands-ref::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:#4f1d21}
+.brands-ref .brands-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);gap:0;align-items:center}
+.brands-ref .brands-copy{padding:8px 44px 8px 0;border-right:1px solid rgba(255,245,240,.7);min-height:180px;display:flex;flex-direction:column;justify-content:center}
+.brands-ref .brands-copy h2{font-family:var(--serif);font-size:30px;line-height:1.1;color:#6E2427;font-weight:500;letter-spacing:0;margin:0 0 18px}
+.brands-ref .brands-copy p{font-size:14px;line-height:1.6;color:#fff5f0;margin:0;max-width:260px}
+.brands-ref .brand-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;padding-left:36px;align-items:center;justify-items:center}
+.brands-ref .brand-wordmark{width:100%;height:64px;padding:0;background:none;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.brands-ref .brand-wordmark img{width:auto;height:auto;max-width:150px;max-height:44px;object-fit:contain;filter:brightness(0) invert(1);transition:transform .35s ease,opacity .35s ease;opacity:.95}
+.brands-ref .brand-wordmark:hover img{transform:translateY(-2px);opacity:1}
+.brands-ref .brand-more{grid-column:4;justify-self:end;background:none;border:0;color:#fff5f0;font-size:14px;display:flex;align-items:center;gap:12px;cursor:pointer;padding:0}
+.brands-ref .brand-more-circle{width:46px;height:46px;border:1px solid #fff5f0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.brands-ref .brand-more-circle .icon{width:18px;height:18px;color:#fff5f0}
+@media(max-width:900px){.brands-ref .brands-inner{grid-template-columns:1fr}.brands-ref .brands-copy{border-right:0;border-bottom:1px solid rgba(255,245,240,.7);padding:0 0 22px;min-height:0}.brands-ref .brand-wall{padding-left:0;margin-top:22px;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.brands-ref .brand-wall{grid-template-columns:repeat(2,minmax(0,1fr))}.brands-ref .brand-more{grid-column:1 / -1;justify-self:center;margin-top:6px}.brands-ref .brands-copy h2{font-size:26px}}
+/* Round 6i: closer to image-155 — softer leopard, larger title, larger script logos */
+.brands-section.brands-ref::before{opacity:.32}
+.brands-ref .brands-copy h2{font-size:38px;font-weight:600}
+.brands-ref .brand-wordmark-love img,.brands-ref .brand-wordmark.wordmark-love img{max-height:58px;max-width:110px}
+.brands-ref .brand-wordmark.wordmark-sign img{max-height:52px;max-width:120px}
+.brands-ref .brand-wordmark.wordmark-cllee img{max-height:40px;max-width:170px}
+@media(max-width:600px){.brands-ref .brands-copy h2{font-size:30px}}
