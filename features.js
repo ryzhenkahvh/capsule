@@ -219,8 +219,8 @@ function init() {
   renderRewards(); drawWheel(0); syncSelectors(); renderTryon();
   const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : null))
-    .then(d => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = !(d && d.user); fitLoggedIn = !!(d && d.user); if (fitLoggedIn) loadFitProfile(); })
-    .catch(() => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = true; });
+    .then(d => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = false; fitLoggedIn = !!(d && d.user); if (fitLoggedIn) loadFitProfile(); })
+    .catch(() => { const sec = document.getElementById('rewards'); if (sec) sec.hidden = false; fitLoggedIn = false; });
   checkSession();
   window.addEventListener('capsule:session', checkSession);
   host.addEventListener('click', e => {
