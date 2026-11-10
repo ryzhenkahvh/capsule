@@ -436,3 +436,8 @@
 /* Round 6s: title and body text sized to image-155 */
 .brands-ref .brands-copy h2{font-size:36px;line-height:1.1}
 .brands-ref .brands-copy p{font-size:16px;line-height:1.5;max-width:220px}
+/* Round 6t: 16:48 logo replaced with the supplied LED-style file (image-156) */
+.brands-ref .brand-wordmark.wordmark-time img{width:103px!important;height:auto!important}
+/* Round 6u: heading keeps three lines as in image-155 */
+.brands-ref .brands-copy h2{font-size:33px;line-height:1.05;white-space:nowrap}
+.brands-ref .brands-copy{padding-right:18px}
