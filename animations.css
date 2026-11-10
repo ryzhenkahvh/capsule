@@ -330,3 +330,16 @@
 .info-modal .rewards-profile .rewards-grid{display:grid!important;grid-template-columns:1fr!important;gap:22px!important;width:100%}
 .info-modal .rewards-profile svg{max-width:100%;height:auto}
 .info-modal .rewards-profile #wheel{width:100%;max-width:260px;height:auto;display:block;margin:0 auto}
+/* Round 6d: fitting preview inside the photo-search dialog (light background) */
+.upload-fit .fit-preview{margin:18px 0 12px}
+.upload-fit .tryon-card{background:#fffaf5;color:#6E2427;border-radius:14px;padding:10px;box-shadow:0 8px 24px #6E242714}
+.upload-fit .tryon-card img{width:100%;height:auto;display:block;border-radius:10px}
+.upload-fit .tryon-params strong,.upload-fit .tryon-params small,.upload-fit .tryon-note{color:#6E2427}
+.upload-fit .tryon-params{margin-top:8px}
+.upload-fit .tryon-note{font-size:12px;margin:10px 0 0;min-height:1em}
+.upload-fit .tryon-render{width:100%;margin-top:12px}
+/* Round 6e: align fitting preview and render button inside the dialog */
+.upload-fit .tryon-figure{margin:0;width:100%;justify-self:stretch;align-self:stretch;transform:none}
+.upload-fit .tryon-card{width:100%;max-width:none;margin:0}
+.upload-fit .tryon-render{background:#6E2427!important;color:#fff!important;opacity:1!important;border:0;border-radius:999px;min-height:48px;cursor:pointer}
+.upload-fit .tryon-render:disabled{opacity:.6!important}

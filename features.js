@@ -89,6 +89,19 @@ function fitControlsHTML() {
   </div>`;
 }
 
+// Model preview and render button, shown only inside the photo-search dialog.
+function fitPreviewHTML() {
+  return `
+  <div class="tryon-figure fit-preview">
+    <div class="tryon-card">
+      <img src="/assets/fit-model.webp" alt="Модель в примерке" id="tryon-img" width="900" height="491">
+      <div class="tryon-params"><strong>Параметры модели</strong><small class="fit-caption"></small></div>
+    </div>
+  </div>
+  <button type="button" class="button button-wine tryon-render" id="tryon-render">Сгенерировать на моей фигуре</button>
+  <p class="tryon-note" id="tryon-note"></p>`;
+}
+
 function tryonHTML() {
   return `
   <section class="tryon section" id="tryon" aria-labelledby="tryon-title">
@@ -264,9 +277,9 @@ window.capsuleRewards = { mount: mountRewards };
 function init() {
   const host = document.getElementById('features-root');
   if (!host) return;
-  host.innerHTML = tryonHTML();
+  host.innerHTML = '';
   const uploadFit = document.getElementById('upload-fit');
-  if (uploadFit) uploadFit.innerHTML = '<p class="upload-fit-intro">Расскажи о себе — и мы подберём вещи под твою фигуру и цвет.</p>' + fitControlsHTML();
+  if (uploadFit) uploadFit.innerHTML = '<p class="upload-fit-intro">Расскажи о себе — и мы подберём вещи под твою фигуру и цвет.</p>' + fitControlsHTML() + fitPreviewHTML();
   syncSelectors(); renderTryon();
   const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : null))
@@ -282,7 +295,7 @@ function init() {
   // The photo-search dialog carries the same fitting controls.
   const dialog = document.getElementById('upload-dialog');
   if (dialog) {
-    dialog.addEventListener('click', onFitClick);
+    dialog.addEventListener('click', e => { if (e.target.closest('#tryon-render')) return renderFit(); onFitClick(e); });
     dialog.addEventListener('input', onFitInput);
   }
 }
