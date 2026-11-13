@@ -430,3 +430,15 @@
   /* decorative arrows stay hidden on mobile */
   .home .comparison-stage .sketch-arrow{display:none}
 }
+
+/* ---- Round 26: block 03 inspiration -> photos only + single «смотреть полностью» button ---- */
+.inspiration .inspiration-heading,
+.inspiration .filter-bar,
+.inspiration .audience-filters,
+.inspiration #gallery-count,
+.inspiration .gallery-card-footer,
+.inspiration .gallery-save-pill{display:none!important}
+/* drop text-only quote cards and the cartoon mascot card — keep strictly photos */
+.inspiration .gallery-card:has(.gallery-quote),
+.inspiration .gallery-card:has(.gallery-mascot){display:none!important}
+.inspiration .gallery-bottom{margin-top:28px}
