@@ -550,3 +550,62 @@
 .comparison-stage .phone-panel{margin-left:0;padding-left:0}
 .comparison-stage .phone-shell{border-width:7px}
 .comparison-stage .specs-card{left:4%!important;bottom:4%!important;top:auto!important}
+
+/* Round 18: header + hero reconciled to the approved reference (image1) */
+.home .site-header{position:absolute;top:0;left:0;right:0;background:transparent;border-bottom:0;backdrop-filter:none;box-shadow:none}
+.home .site-header.scrolled{position:fixed;background:#faf8f1f5;backdrop-filter:blur(16px);box-shadow:0 8px 26px #61223916}
+.home .site-header .brand img{display:none}
+.home .site-header .brand>span{font-family:var(--sans);font-weight:700;font-size:25px;letter-spacing:.6px}
+.home .menu-toggle{display:inline-flex}
+.home .desktop-nav{margin-left:auto;gap:30px}
+.home .desktop-nav a{font-size:14px;color:#484848}
+.home #account-button{background:transparent;border:1.5px solid var(--wine);color:var(--wine);border-radius:999px;font-weight:600;min-height:40px;padding:8px 24px}
+.home #account-button:hover{background:var(--wine);color:#fff8f7}
+.home .header-actions .icon-button{color:var(--wine)}
+
+.home .hero-editorial{padding-top:86px;background:linear-gradient(100deg,#f6dade 0%,#f2cfd5 40%,#eec6cd 70%,#e7bec6 100%)}
+.home .hero-editorial .hero-inner{min-height:max(650px,calc(100vh - 140px));padding-top:30px}
+.home .hero-newsprint{inset:0;left:auto;right:0;width:27%;background:url('/assets/hero-news-right.png') center/cover no-repeat;opacity:.95;mask-image:linear-gradient(90deg,transparent 0,#000 16%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%)}
+.home .hero-cutout{display:none}
+.home .hero-woman-bg{left:26%;width:46%;opacity:.16;background-position:center 25%;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent)}
+.home .hero-corner-paper{left:-50px;top:-70px;width:320px;max-width:none;height:230px;object-fit:cover;object-position:50% 12%;transform:rotate(-10deg);opacity:.75;mix-blend-mode:multiply}
+.home .hero-editorial h1 em{color:#fff;text-shadow:none}
+
+.home .editorial-phone{border:10px solid #141414;border-radius:46px;background:#141414;transform:none;box-shadow:0 20px 44px rgba(60,16,20,.30);left:5%;top:20px;width:52%;height:560px}
+.home .editorial-phone:hover{transform:translateY(-6px)}
+.home .editorial-phone>img{border-radius:36px}
+.home .editorial-phone-camera{background:#141414;width:82px;height:18px;top:9px}
+.home .editorial-arrow{left:36%;top:-8px;width:150px;height:95px;transform:rotate(6deg)}
+
+.home .editorial-product{background:#fff!important;border:1px solid #f2ccd2;text-align:left;padding:10px 12px 12px;box-shadow:0 12px 28px rgba(110,36,39,.18)}
+.home .editorial-product strong{text-align:left;font-size:14px;color:#3b1517;margin-top:8px}
+.home .editorial-product-link{justify-content:space-between;text-decoration:underline;text-underline-offset:3px;font-weight:700;color:var(--wine);font-size:11px;margin-top:5px}
+.home .editorial-product-link .icon{width:14px;height:14px}
+.home .editorial-product-photo{background:#fff}
+.home .editorial-sweater{top:0;right:2%;transform:rotate(8deg)}
+.home .editorial-belt{top:190px;right:0;transform:rotate(7deg)}
+.home .editorial-trousers{top:372px;right:2%;transform:rotate(6deg)}
+
+/* Round 18b: readability + composition tweaks */
+.home .hero-editorial .hero-description{color:#fff}
+.home .hero-editorial .hero-inner{min-height:calc(100vh - 86px)}
+.home .hero-corner-paper{left:-70px;top:-80px;width:280px;height:160px;object-position:50% 10%;transform:rotate(-13deg);opacity:.55}
+.home .editorial-arrow{left:23%;top:-16px;width:150px;height:95px;transform:rotate(4deg);z-index:5}
+.home .site-header .brand>span,.home .site-header .icon-button{color:var(--wine)}
+
+/* Round 18c: header legibility over the right newsprint */
+.home #account-button{background:#f3d2d8e6}
+.home #account-button:hover{background:var(--wine)}
+.home .hero-editorial:before{content:'';position:absolute;top:0;left:0;right:0;height:120px;background:linear-gradient(180deg,#f6dade 0%,rgba(246,218,222,0) 100%);z-index:1;pointer-events:none}
+.home .hero-newsprint{opacity:.88}
+
+/* Round 18d: final newsprint tuning */
+.home .hero-newsprint{background-size:auto 100%;background-position:right center;opacity:.82}
+.home .hero-corner-paper{opacity:.7}
+
+/* Round 18e: keep mobile copy clear of the newsprint */
+@media(max-width:960px){
+  .home .hero-newsprint{width:22%;opacity:.5}
+  .home .hero-corner-paper{width:200px;height:120px;left:-50px;top:-60px}
+  .home .hero-editorial .hero-inner{min-height:0}
+}

@@ -350,7 +350,7 @@ function openLook(id) {
 
 function updateAccount() {
   window.dispatchEvent(new Event('capsule:session'));
-  $('#account-button').innerHTML = user ? `${escapeHTML(user.name.slice(0, 14))} ${icon('heart')}` : `Войти ${icon('arrow')}`;
+  $('#account-button').innerHTML = user ? `${escapeHTML(user.name.slice(0, 14))} ${icon('heart')}` : `Войти`;
   $('#account-button').dataset.action = user ? 'account' : 'login';
   $('#account-button').setAttribute('aria-label', user ? `Аккаунт: ${user.name}` : 'Войти в CAPSULE');
   document.querySelectorAll('.footer-login').forEach(b => { b.style.display = user ? 'none' : ''; });
