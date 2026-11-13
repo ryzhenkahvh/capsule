@@ -628,6 +628,7 @@ async function startSearch() {
     } else {
       const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
       results = (await api('POST', '/api/search', { photoId: uploaded.id })).results;
+      document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
     }
   } catch (failure) {
     searchBusy = false;
@@ -643,6 +644,7 @@ async function startSearch() {
   $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
   if (!$('#upload-dialog').open) return;
   currentResults = results;
+  document.dispatchEvent(new CustomEvent('capsule:search', { detail: { count: results.length } }));
   $('#upload-start').hidden = true;
   $('#upload-results').hidden = false;
   $('#upload-results h2').id = 'results-title';

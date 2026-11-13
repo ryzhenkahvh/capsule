@@ -1,14 +1,21 @@
 // Демо-блоки: коллекция наград, колесо фортуны, примерка и цветотип. Без бэкенда, состояние в localStorage.
-const KEY = 'capsule-rewards-demo';
-const state = Object.assign({ xp: 2340, claimed: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const KEY = 'capsule-rewards-v2';
+// Progress is stored per user action. Levels and the wheel depend only on completed tasks.
+const state = Object.assign({ photos: [], found: 0, invites: 0 }, JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const $ = (s, r = document) => r.querySelector(s);
 
 const TASKS = [
-  { id: 't1', title: 'Собери 5 капсул', xp: 300, done: 5, total: 5 },
-  { id: 't2', title: 'Найди 10 товаров по фото', xp: 150, done: 10, total: 10 },
-  { id: 't3', title: 'Пригласи подругу', xp: 500, done: 0, total: 1 },
+  { id: 't1', title: 'Выложи 5 своих фото', xp: 300, total: 5, progress: () => state.photos.length, action: null },
+  { id: 't2', title: 'Найди 10 товаров по фото', xp: 150, total: 10, progress: () => state.found, action: null },
+  { id: 't3', title: 'Пригласи подругу', xp: 500, total: 1, progress: () => state.invites, action: 'invite' },
 ];
+const LEVEL_NAMES = ['Новичок', 'Стилист', 'Коллекционер', 'Икона стиля'];
+const taskDone = t => Math.min(t.progress(), t.total) >= t.total;
+const completedCount = () => TASKS.filter(taskDone).length;
+const wheelUnlocked = () => completedCount() === TASKS.length;
+const INVITE_LINK = 'https://capsule.by/?ref=capsule';
+
 const SEGMENTS = ['Скидка 5%', 'Мерч', 'Ещё вращение', 'Скидка 10%', 'Наклейки', 'Промокод −7%'];
 const PRIZES = [
   { title: 'Вы выиграли скидку 5%', text: 'На мебель AMI. Код придёт в профиль.' },
@@ -42,7 +49,8 @@ function rewardsHTML() {
         <div class="wheel-box">
           <h3>Колесо фортуны</h3>
           <div class="wheel-wrap"><svg id="wheel" viewBox="-100 -100 200 200" aria-label="Колесо фортуны"></svg><span class="wheel-pointer" aria-hidden="true"></span></div>
-          <button class="button button-light" id="wheel-spin" type="button">Крутить колесо</button>
+          <button class="button button-light" id="wheel-spin" type="button" disabled>Крутить колесо</button>
+          <p class="wheel-locked" id="wheel-locked">Колесо откроется, когда выполнишь все задания.</p>
           <p id="wheel-result" class="wheel-result" aria-live="polite"></p>
           <small class="wheel-note">Демо: призы выпадают случайно. Реальные скидки появятся после подключения магазинов.</small>
         </div>
@@ -125,20 +133,30 @@ function tryonHTML() {
   </section>`;
 }
 
-function renderRewards() {
-  const level = 7, next = 3000;
-  $('#rw-level').textContent = `Уровень ${level} · Иконка стиля`;
-  $('#rw-bar').style.width = Math.min(100, state.xp / next * 100) + '%';
-  $('#rw-xp').textContent = `${state.xp} / ${next} баллов`;
+function renderRewards(root = document) {
+  const $ = sel => root.querySelector(sel);
+  const done = completedCount();
+  const level = 1 + done;
+  const xp = TASKS.filter(taskDone).reduce((sum, t) => sum + t.xp, 0);
+  const xpTotal = TASKS.reduce((sum, t) => sum + t.xp, 0);
+  $('#rw-level').textContent = `Уровень ${level} из ${TASKS.length + 1} · ${LEVEL_NAMES[done]}`;
+  $('#rw-bar').style.width = (done / TASKS.length * 100) + '%';
+  $('#rw-xp').textContent = `${xp} / ${xpTotal} баллов`;
   $('#rw-tasks').innerHTML = TASKS.map(t => {
-    const ok = t.done >= t.total;
-    const claimed = state.claimed.includes(t.id);
-    const btn = claimed ? '<button class="button button-light" disabled>Получено</button>' : ok ? `<button class="button button-light" data-claim="${t.id}">Забрать награду</button>` : '<button class="button button-light" disabled>В процессе</button>';
-    return `<div class="task"><div><strong>${t.title}</strong><span>+${t.xp} баллов</span></div><div class="xp-bar"><span style="width:${Math.min(100, t.done / t.total * 100)}%"></span></div><small>${t.done}/${t.total}</small>${btn}</div>`;
+    const cur = Math.min(t.progress(), t.total);
+    const ok = cur >= t.total;
+    const action = t.action === 'invite' && !ok
+      ? '<button type="button" class="button button-light" data-invite="1">Пригласить подругу</button>' : '';
+    const status = ok ? '<span class="task-done">Выполнено</span>' : '';
+    return `<div class="task"><div><strong>${t.title}</strong><span>+${t.xp} баллов</span></div><div class="xp-bar"><span style="width:${cur / t.total * 100}%"></span></div><small>${cur}/${t.total}</small>${status}${action}</div>`;
   }).join('');
+  const spin = $('#wheel-spin');
+  if (spin) spin.disabled = !wheelUnlocked();
+  const note = $('#wheel-locked');
+  if (note) note.hidden = wheelUnlocked();
 }
 
-function drawWheel(angle = 0) {
+function drawWheel(angle = 0, root = document) {
   const n = SEGMENTS.length, step = 360 / n;
   const pt = (r, a) => [r * Math.cos((a - 90) * Math.PI / 180), r * Math.sin((a - 90) * Math.PI / 180)];
   const parts = SEGMENTS.map((label, i) => {
@@ -148,11 +166,12 @@ function drawWheel(angle = 0) {
     return `<path d="M0 0 L${x0} ${y0} A96 96 0 0 1 ${x1} ${y1} Z" fill="${SEG_COLORS[i]}" stroke="#faf8f1" stroke-width="1.5"/>` +
       `<text x="${tx}" y="${ty}" transform="rotate(${mid} ${tx} ${ty})" text-anchor="middle" font-size="7.5" fill="${i === 0 || i === 2 || i === 4 ? '#fff' : '#4F1A1C'}" font-family="Manrope,sans-serif">${label}</text>`;
   }).join('');
-  $('#wheel').innerHTML = `<g id="wheel-g" style="transform:rotate(${angle}deg);transition:transform 3.2s cubic-bezier(.17,.67,.2,1)">${parts}<circle r="10" fill="#faf8f1"/></g>`;
+  root.querySelector('#wheel').innerHTML = `<g id="wheel-g" style="transform:rotate(${angle}deg);transition:transform 3.2s cubic-bezier(.17,.67,.2,1)">${parts}<circle r="10" fill="#faf8f1"/></g>`;
 }
 
 let wheelAngle = 0;
 function spin() {
+  if (!wheelUnlocked()) return;
   const btn = $('#wheel-spin'); btn.disabled = true;
   const idx = Math.floor(Math.random() * SEGMENTS.length);
   const step = 360 / SEGMENTS.length;
@@ -296,17 +315,20 @@ async function runFitAnalysis(url) {
   }
 }
 document.addEventListener('capsule:photo', e => { if (!e.detail.sample) runFitAnalysis(e.detail.url); });
+document.addEventListener('capsule:photo-saved', e => {
+  if (e.detail.id && !state.photos.includes(e.detail.id)) { state.photos.push(e.detail.id); save(); }
+});
+document.addEventListener('capsule:search', e => { state.found += Math.max(0, +e.detail.count || 0); save(); });;
 
 
 // Rewards live only in the user's profile (account dialog), not on the main page.
 function mountRewards(el) {
   el.innerHTML = rewardsHTML();
-  renderRewards(); drawWheel(0);
+  renderRewards(el); drawWheel(0, el);
   el.onclick = e => {
-    const claim = e.target.closest('[data-claim]');
-    if (claim) {
-      const t = TASKS.find(x => x.id === claim.dataset.claim);
-      if (t && !state.claimed.includes(t.id)) { state.claimed.push(t.id); state.xp += t.xp; save(); renderRewards(); }
+    if (e.target.closest('[data-invite]')) {
+      navigator.clipboard?.writeText(INVITE_LINK).catch(() => {});
+      state.invites += 1; save(); renderRewards(el);
       return;
     }
     if (e.target.closest('#wheel-spin')) return spin();
