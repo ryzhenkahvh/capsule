@@ -7,3 +7,31 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
   else setup();
 })();
+
+// Intro: loading.mp4 plays on every page load, then fades out to reveal the site.
+(function () {
+  var done = false;
+  function hide(overlay) {
+    if (done) return; done = true;
+    overlay.classList.add('is-leaving');
+    setTimeout(function () { overlay.remove(); document.documentElement.classList.remove('intro-on'); }, 600);
+  }
+  function start() {
+    var overlay = document.createElement('div');
+    overlay.className = 'intro-overlay';
+    overlay.setAttribute('role', 'presentation');
+    var video = document.createElement('video');
+    video.src = '/loading.mp4';
+    video.muted = true; video.autoplay = true; video.playsInline = true;
+    video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+    video.addEventListener('ended', function () { hide(overlay); });
+    video.addEventListener('error', function () { hide(overlay); });
+    overlay.appendChild(video);
+    document.documentElement.classList.add('intro-on');
+    document.body.appendChild(overlay);
+    var p = video.play(); if (p && p.catch) p.catch(function () { hide(overlay); });
+    // Safety: never block the page for more than 8 seconds.
+    setTimeout(function () { hide(overlay); }, 8000);
+  }
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

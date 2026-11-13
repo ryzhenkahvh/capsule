@@ -486,3 +486,9 @@
 .how .step-icon{background:#f8e6e5!important}
 .how .step-icon .icon{color:#6E2427!important}
 .how .how-step a,.how .how-step button,.how .how-step a span,.how .how-step button span{color:#FFD3D5!important;background-image:linear-gradient(currentColor,currentColor)}
+
+/* Round 10: intro overlay with loading.mp4 */
+.intro-overlay{position:fixed;inset:0;z-index:300;background:#faf8f1;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s;opacity:1}
+.intro-overlay.is-leaving{opacity:0;visibility:hidden}
+.intro-overlay video{width:100%;height:100%;object-fit:contain;background:#faf8f1}
+.intro-on{overflow:hidden}
