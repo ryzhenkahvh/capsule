@@ -515,3 +515,10 @@
 .hero .text-link{color:#6E2427!important;font-size:16px}
 .editorial-product{background:#FFD3D5!important}
 .editorial-product strong{color:#3b1517}
+
+/* Round 14: "all about things" section per reference (image1) */
+.comparison{background:linear-gradient(90deg,#f7efef 0%,#e2bcbe 45%,#a96b70 100%)!important}
+.comparison h2{color:#6E2427!important}
+.comparison-copy p{color:#3b1517!important}
+.comparison .section-index{color:#6E2427!important}
+.phone-product-title h3{font-family:Montserrat,sans-serif;font-weight:600}
