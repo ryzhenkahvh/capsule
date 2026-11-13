@@ -481,3 +481,20 @@
 /* R27: dusty-rose section background to match image-23/24 (overrides animations.css dark wine) */
 .home .inspiration{background:linear-gradient(rgba(181,117,125,.95),rgba(168,103,113,.95)),url(/assets/leopard-pink.webp) center/520px auto repeat!important}
 .home .inspiration .social-card{box-shadow:0 6px 20px rgba(70,25,30,.16)}
+
+/* ---- Round 28: sponsor brand modal (Instagram + site links) ---- */
+.sponsor-modal{text-align:center}
+.sponsor-modal-logo{display:block;max-width:200px;max-height:90px;width:auto;height:auto;margin:6px auto 14px;object-fit:contain}
+.sponsor-handle{font-family:Manrope,sans-serif;font-weight:700;color:#6e2427;font-size:15px;margin:0 0 8px}
+.sponsor-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.sponsor-links .button{gap:8px}
+.sponsor-links .icon{width:17px;height:17px}
+.sponsor-list{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.sponsor-list-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#faf3f0;border:1px solid #efd9dc;border-radius:14px;padding:14px 16px}
+.sponsor-list-logo{width:96px;height:44px;object-fit:contain;flex-shrink:0}
+.sponsor-list-name{font-family:var(--serif);font-size:20px;color:#6e2427;width:96px;flex-shrink:0}
+.sponsor-list-meta{display:flex;flex-direction:column;gap:2px;min-width:120px}
+.sponsor-list-meta strong{font-size:15px;color:#6e2427}
+.sponsor-list-meta small{font-size:12px;color:#a86b70}
+.sponsor-list-item .sponsor-links{margin-top:0;margin-left:auto}
+@media(max-width:600px){.sponsor-list-item{flex-direction:column;align-items:flex-start}.sponsor-list-item .sponsor-links{margin-left:0;width:100%}.sponsor-list-logo,.sponsor-list-name{width:auto}}

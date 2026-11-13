@@ -453,6 +453,31 @@ async function submitNewPassword(event) {
   }
 }
 
+// Round 28: real sponsor links (Instagram + site), opened in a brand modal.
+const sponsors = {
+  lydress: { name: 'Love Yourself', handle: '@ly_dress.by', instagram: 'https://www.instagram.com/ly_dress.by', site: '', logo: '/assets/sponsor1-tight.png' },
+  mazhorka: { name: 'МаЖорКА', handle: '@mazhorka2_shop_minsk', instagram: 'https://www.instagram.com/mazhorka2_shop_minsk', site: '', logo: '/assets/sponsor6-tight.png' },
+  time1648: { name: '16:48', handle: '@1648.style', instagram: 'https://www.instagram.com/1648.style', site: '', logo: '/brands/time-1648-led.png' },
+  maymont: { name: 'Maymont', handle: '@maymont.story', instagram: 'https://www.instagram.com/maymont.story', site: 'https://maymont.by', logo: '/assets/sponsor3-tight.png' },
+  morcilini: { name: 'Morcilini', handle: '@morcilini', instagram: 'https://www.instagram.com/morcilini', site: 'https://morcilini.com', logo: '' }
+};
+const igIcon = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.9"/></svg>';
+function sponsorLinks(s) {
+  return `<div class="sponsor-links"><a class="button button-wine" href="${s.instagram}" target="_blank" rel="noopener">${igIcon}Instagram</a>${s.site ? `<a class="button button-outline" href="${s.site}" target="_blank" rel="noopener">${icon('link')}Сайт</a>` : ''}</div>`;
+}
+function openSponsor(id) {
+  const s = sponsors[id];
+  if (!s) { openInfo('brands'); return; }
+  $('#info-title').textContent = s.name;
+  $('#info-content').innerHTML = `<div class="sponsor-modal">${s.logo ? `<img class="sponsor-modal-logo" src="${s.logo}" alt="${escapeHTML(s.name)}">` : ''}<p class="sponsor-handle">${escapeHTML(s.handle)}</p><p>Смотри коллекции и образы бренда — переходи в Instagram${s.site ? ' или на сайт' : ''}.</p>${sponsorLinks(s)}</div>`;
+  openDialog('info-dialog');
+}
+function openSponsorList() {
+  $('#info-title').textContent = 'Бренды и магазины';
+  $('#info-content').innerHTML = `<p>Наши партнёры и любимые бренды. Переходи в Instagram или на сайт, чтобы посмотреть коллекции.</p><div class="sponsor-list">${Object.values(sponsors).map(s => `<div class="sponsor-list-item">${s.logo ? `<img class="sponsor-list-logo" src="${s.logo}" alt="${escapeHTML(s.name)}">` : `<span class="sponsor-list-name">${escapeHTML(s.name)}</span>`}<div class="sponsor-list-meta"><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.handle)}</small></div>${sponsorLinks(s)}</div>`).join('')}</div>`;
+  openDialog('info-dialog');
+}
+
 function openInfo(type) {
   const current = $('dialog[open]');
   infoReturn = current && ['auth-dialog', 'compare-dialog'].includes(current.id) ? current.id : null;
@@ -702,6 +727,8 @@ document.addEventListener('click', event => {
   if (action === 'compare') openCompare(id);
   if (action === 'mood') openMood(id);
   if (action === 'brand-info') openInfo('brands');
+  if (action === 'sponsor') openSponsor(id);
+  if (action === 'sponsor-list') openSponsorList();
   if (action === 'info') openInfo(id);
   if (action === 'contact') openInfo('contact');
   if (action === 'offer') { const offer = compareProducts[id]?.offers.find(o => o[0] === target.dataset.store); if (offer) { selectedOffer = { product: products[id].name, store: offer[0], price: offer[3] }; openInfo('offer'); } }
