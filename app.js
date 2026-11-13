@@ -873,6 +873,31 @@ function updateScrollFx() {
 addEventListener('scroll', () => { if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(updateScrollFx); } }, { passive: true });
 updateScrollFx();
 
+// Hero ticker runs for everyone (its own pause button stops it).
+// Seamless ticker marquee from the hero motto strip.
+const ticker = $('.hero-editorial .hero-bottom');
+const tickerContainer = ticker?.firstElementChild;
+if (tickerContainer) {
+  const group = document.createElement('div');
+  group.className = 'ticker-group';
+  while (tickerContainer.firstChild) group.append(tickerContainer.firstChild);
+  const clone = group.cloneNode(true);
+  clone.setAttribute('aria-hidden', 'true');
+  tickerContainer.append(group, clone);
+  ticker.classList.add('is-marquee');
+  // Pause control: the strip runs for everyone; users can stop it.
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'ticker-toggle';
+  toggle.setAttribute('aria-label', 'Остановить бегущую строку');
+  toggle.textContent = '❚❚';
+  toggle.addEventListener('click', () => {
+    const paused = ticker.classList.toggle('is-paused');
+    toggle.textContent = paused ? '▶' : '❚❚';
+    toggle.setAttribute('aria-label', paused ? 'Запустить бегущую строку' : 'Остановить бегущую строку');
+  });
+  ticker.append(toggle);
+}
 if (!reduceMotion) {
   // Gentle pointer tilt on the hero phone.
   const heroArt = $('.editorial-art');
@@ -889,18 +914,6 @@ if (!reduceMotion) {
       heroPhone.style.setProperty('--tilt-x', '0deg');
       heroPhone.style.setProperty('--tilt-y', '0deg');
     });
-  }
-  // Seamless ticker marquee from the hero motto strip.
-  const ticker = $('.hero-editorial .hero-bottom');
-  const tickerContainer = ticker?.firstElementChild;
-  if (tickerContainer) {
-    const group = document.createElement('div');
-    group.className = 'ticker-group';
-    while (tickerContainer.firstChild) group.append(tickerContainer.firstChild);
-    const clone = group.cloneNode(true);
-    clone.setAttribute('aria-hidden', 'true');
-    tickerContainer.append(group, clone);
-    ticker.classList.add('is-marquee');
   }
   // Staggered children for grid sections.
   $$('.how-grid, .about-benefits, .brand-wall').forEach(el => {

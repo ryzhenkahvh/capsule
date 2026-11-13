@@ -46,11 +46,11 @@ function rewardsHTML() {
       <div class="rewards-side">
         <h3>Задания недели</h3>
         <div id="rw-tasks"></div>
-        <div class="wheel-box">
+        <p class="wheel-locked" id="wheel-locked">Колесо фортуны откроется, когда выполнишь все задания.</p>
+        <div class="wheel-box" id="wheel-box">
           <h3>Колесо фортуны</h3>
           <div class="wheel-wrap"><svg id="wheel" viewBox="-100 -100 200 200" aria-label="Колесо фортуны"></svg><span class="wheel-pointer" aria-hidden="true"></span></div>
           <button class="button button-light" id="wheel-spin" type="button" disabled>Крутить колесо</button>
-          <p class="wheel-locked" id="wheel-locked">Колесо откроется, когда выполнишь все задания.</p>
           <p id="wheel-result" class="wheel-result" aria-live="polite"></p>
           <small class="wheel-note">Демо: призы выпадают случайно. Реальные скидки появятся после подключения магазинов.</small>
         </div>
@@ -150,10 +150,12 @@ function renderRewards(root = document) {
     const status = ok ? '<span class="task-done">Выполнено</span>' : '';
     return `<div class="task"><div><strong>${t.title}</strong><span>+${t.xp} баллов</span></div><div class="xp-bar"><span style="width:${cur / t.total * 100}%"></span></div><small>${cur}/${t.total}</small>${status}${action}</div>`;
   }).join('');
+  const unlocked = wheelUnlocked();
+  const box = $('#wheel-box'), note = $('#wheel-locked');
+  if (box) box.hidden = !unlocked;
+  if (note) note.hidden = unlocked;
   const spin = $('#wheel-spin');
-  if (spin) spin.disabled = !wheelUnlocked();
-  const note = $('#wheel-locked');
-  if (note) note.hidden = wheelUnlocked();
+  if (spin) spin.disabled = !unlocked;
 }
 
 function drawWheel(angle = 0, root = document) {
