@@ -527,3 +527,26 @@
 .hero-woman-bg{position:absolute;left:0;top:0;bottom:0;width:62%;z-index:0;pointer-events:none;background:url(/assets/hero-bg-woman.png) 25% 0/cover no-repeat;opacity:.7;mask-image:linear-gradient(90deg,#000 45%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 100%)}
 .hero-corner-paper{position:absolute;left:-2%;top:-4%;width:34%;max-width:460px;height:auto;z-index:0;pointer-events:none;opacity:.85;mix-blend-mode:multiply}
 .hero-inner,.hero-copy{position:relative;z-index:1}
+
+/* Round 17: product cluster identical to reference (image1) */
+.comparison-stage .phone-shell,.comparison-stage .specs-card,.comparison-stage .review-card,.comparison-stage .buyer-polaroid span,.comparison-stage .small-polaroid span{font-family:Manrope,sans-serif!important}
+.comparison-stage .phone-shell{border:9px solid #2b2b2b;border-radius:44px;background:#fff}
+.comparison-stage .phone-app-header strong{font-family:Manrope,sans-serif;font-weight:600;letter-spacing:.02em;font-size:15px}
+.comparison-stage .phone-product-title h3{font-family:Manrope,sans-serif;font-weight:700;font-size:15px;color:#1d1d1d}
+.comparison-stage .phone-price strong{color:#6E2427;font-weight:700}
+.comparison-stage .review-card .stars{color:#E9B52C;letter-spacing:3px;font-size:18px}
+.comparison-stage .review-card p{font-family:Manrope,sans-serif;font-size:15px;color:#7a5558;line-height:1.45}
+.comparison-stage .review-card strong{font-family:Manrope,sans-serif;font-size:14px;color:#1d1d1d}
+.comparison-stage .specs-card h3{font-family:Manrope,sans-serif;font-size:15px;color:#6E2427;font-weight:600}
+.comparison-stage .specs-card dt{font-family:Manrope,sans-serif;font-size:11px;color:#777}
+.comparison-stage .specs-card dd{font-family:Manrope,sans-serif;font-size:14px;color:#8a8a8a}
+.comp-stairs{position:absolute;top:2%;right:6%;width:27%;transform:rotate(4deg);background:#fff;padding:8px 8px 8px;border-radius:6px;box-shadow:0 10px 24px rgba(60,16,20,.18);z-index:3}
+.comp-stairs img{width:100%;height:auto;display:block;border-radius:3px}
+.comparison-stage .specs-card{left:-2%!important;transform:rotate(-6deg);padding:18px 18px 16px;width:min(230px,30%)}
+.comparison-stage .specs-card dl>div{margin-bottom:6px}
+.comparison-stage .specs-card dd{font-size:12px!important;line-height:1.35}
+.comparison-stage .specs-card dt{font-size:10px!important}
+.comparison-stage .specs-card h3{font-size:13px!important}
+.comparison-stage .phone-panel{margin-left:0;padding-left:0}
+.comparison-stage .phone-shell{border-width:7px}
+.comparison-stage .specs-card{left:4%!important;bottom:4%!important;top:auto!important}
