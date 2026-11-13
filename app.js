@@ -56,28 +56,20 @@ const moods = Object.fromEntries(Array.from({ length: 20 }, (_, i) => {
   const id = `mood-${String(i + 1).padStart(2, '0')}`;
   return [id, { id, name: `Настроение дня №${i + 1}`, image: id, audience: 'women' }];
 }));
-const galleryItems = [
-  { id: 'together', type: 'look', filter: 'looks', audience: 'all', title: 'Вместе в город', author: 'capsule edit · для неё и него', ratio: 'tall' },
-  { id: 'mood-01', type: 'mood', filter: 'editorial', audience: 'women', title: 'Солёный ветер', author: 'moodboard · из презентации', ratio: 'portrait' },
-  { id: 'mens', type: 'look', filter: 'looks', audience: 'men', title: 'Городской ритм', author: 'capsule edit · для него', ratio: 'tall' },
-  { id: 'mood-16', type: 'mood', filter: 'editorial', audience: 'women', title: 'Мягкий свет', author: 'moodboard · из презентации', ratio: 'portrait' },
-  { id: 'mood-11', type: 'mood', filter: 'editorial', audience: 'women', title: 'Вечерний бокал', author: 'moodboard · из презентации', ratio: 'square' },
-  { id: 'mood-06', type: 'mood', filter: 'editorial', audience: 'women', title: 'Немного кружева', author: 'moodboard · из презентации', ratio: 'portrait' },
-  { id: 'gray-trousers', type: 'product', filter: 'details', audience: 'men', title: 'Графитовая база', author: 'Perfect trousers · для него', ratio: 'portrait', contain: true },
-  { id: 'mood-20', type: 'mood', filter: 'editorial', audience: 'women', title: 'Матча и город', author: 'moodboard · из презентации', ratio: 'portrait' },
-  { id: 'evening', type: 'look', filter: 'looks', audience: 'women', title: 'Вечер в городе', author: 'capsule edit · 3 вещи', ratio: 'tall' },
-  { id: 'jewelry', type: 'product', filter: 'details', audience: 'all', title: 'Детали решают', author: 'Тёплое золото · аксессуары', ratio: 'square' },
-  { id: 'quote-1', type: 'quote', filter: 'editorial', title: 'Стиль начинается с тебя', quote: 'Не как у всех.<br><em>Как у тебя.</em>', ratio: 'quote' },
-  { id: 'nails', type: 'product', filter: 'beauty', audience: 'women', title: 'Маленькая радость', author: 'Nude nails · бьюти-идея', ratio: 'portrait' },
-  { id: 'weekend', type: 'look', filter: 'looks', audience: 'women', title: 'Медленное воскресенье', author: 'Slow living · 2 вещи', ratio: 'portrait' },
-  { id: 'blouse', type: 'product', filter: 'details', audience: 'women', title: 'Немного кружева', author: 'The blouse · одежда', ratio: 'short', contain: true },
-  { id: 'mascot', type: 'mascot', filter: 'editorial', title: 'Одобрено маскотом' },
-  { id: 'dress-look', lookId: 'dress', type: 'look', filter: 'looks', audience: 'women', title: 'Платье, которое то самое', author: 'Little black dress · 2 вещи', ratio: 'tall' },
-  { id: 'trousers', type: 'product', filter: 'details', audience: 'women', title: 'Идеальная база', author: 'Perfect trousers · одежда', ratio: 'portrait', contain: true },
-  { id: 'dress', type: 'product', filter: 'looks', audience: 'women', title: 'Планы на вечер', author: 'Dress up · одежда', ratio: 'short' },
-  { id: 'quote-2', type: 'quote', filter: 'editorial', title: 'Больше тебя', quote: 'Меньше поисков.<br><em>Больше тебя.</em>', ratio: 'quote' },
-  { id: 'lounge', type: 'product', filter: 'looks', audience: 'women', title: 'Уют тоже бывает стильным', author: 'Soft mood · одежда', ratio: 'square' }
+
+// Round 27: block 03 is a fixed social-feed of 8 real photos (per image-23/24 reference).
+const socialFeed = [
+  { id: 'social-dariicci', username: 'dariicci', likes: 22, verified: false, tone: 'dark', ratio: 'r34' },
+  { id: 'social-missah', username: 'miss.ah_un', likes: 9, verified: false, tone: 'light', ratio: 'r34' },
+  { id: 'social-katyushkins', username: 'w_w.katyushkins', likes: 57, verified: true, tone: 'dark', ratio: 'r11' },
+  { id: 'social-maymont', username: 'maymont.story', likes: 121, verified: true, tone: 'light', ratio: 'rtall' },
+  { id: 'social-modnica', username: 'modnica_green', likes: 29, verified: true, tone: 'light', ratio: 'r34' },
+  { id: 'social-solominsk', username: 'solo_style_minsk', likes: 18, verified: true, tone: 'light', ratio: 'rtall' },
+  { id: 'social-mazhorka', username: 'mazhorka2_shop_minsk', likes: 12, verified: true, tone: 'dark', ratio: 'r34' },
+  { id: 'social-evamarkevich', username: 'evamarkevich', likes: 34, verified: false, tone: 'light', ratio: 'r45' }
 ];
+socialFeed.forEach(item => { moods[item.id] = { id: item.id, name: item.username, image: item.id, audience: 'women' }; });
+const galleryItems = socialFeed;
 
 // Session and saved items live on the server (see server/index.js). Filled by loadSession().
 const saved = new Set();
@@ -248,41 +240,24 @@ function favoriteButton(id, extra = '') {
 }
 
 function renderGallery() {
-  const filtered = galleryItems.filter(item => {
-    const categoryMatch = activeFilter === 'all' || (activeFilter === 'saved' ? saved.has(item.lookId || item.id) : item.filter === activeFilter);
-    const audience = item.audience || 'women';
-    const audienceMatch = activeAudience === 'all' || audience === 'all' || audience === activeAudience;
-    return categoryMatch && audienceMatch;
-  });
-  const visible = activeFilter === 'all' ? filtered.slice(0, visibleLimit) : filtered;
   const gallery = $('#gallery');
-  if (!visible.length) {
-    gallery.innerHTML = `<div class="empty-state">${icon('heart')}<h3>Здесь будут твои находки</h3><p>Нажимай на сердечко у образа или вещи,<br>чтобы собрать немного своего стиля.</p><button class="button button-wine" data-filter="all">За вдохновением ${icon('arrow')}</button></div>`;
-  } else {
-    gallery.innerHTML = visible.map((item, index) => {
-      const data = item.type === 'look' ? looks[item.lookId || item.id] : item.type === 'mood' ? moods[item.id] : products[item.id];
-      let content;
-      if (item.type === 'quote') {
-        content = `<div class="gallery-quote"><span class="quote-star">✧</span><blockquote>${item.quote}</blockquote><span>CAPSULE state of mind</span></div>`;
-      } else if (item.type === 'mascot') {
-        content = `<div class="gallery-mascot"><img src="${asset('mascot-idea')}" alt="Маскот придумал новый образ" loading="lazy"><span>а что, если это твоё?</span></div>`;
-      } else {
-        const photo = `<button class="gallery-photo ratio-${item.ratio} ${item.contain ? 'contain-photo' : ''}" data-action="${item.type}" data-id="${data.id}" aria-label="Открыть: ${escapeHTML(data.name)}"><img src="${asset(data.image)}" alt="${escapeHTML(data.name)}" loading="lazy"></button>`;
-        const savePill = `<button class="gallery-save-pill" data-action="favorite" data-id="${data.id}" aria-pressed="${saved.has(data.id)}">${icon('heart')}<span>${saved.has(data.id) ? 'В капсуле' : 'В капсулу'}</span></button>`;
-        content = `<div class="gallery-media">${photo}${savePill}</div>`;
-      }
-      const footer = data ? `<div class="gallery-card-footer"><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.author)}</small><button class="gallery-view" data-action="${item.type}" data-id="${data.id}">Просмотреть ${icon('arrow')}</button></div>${favoriteButton(data.id)}</div>` : '';
-      return `<article class="gallery-card" style="animation-delay:${Math.min(index, 5) * 35}ms">${content}${footer}</article>`;
-    }).join('');
-  }
-  $$('[data-audience]').forEach(button => { const active = button.dataset.audience === activeAudience; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
-  $$('.filter-bar [data-filter]').forEach(button => {
-    const active = button.dataset.filter === activeFilter;
-    button.classList.toggle('active', active);
-    button.setAttribute('aria-pressed', String(active));
-  });
-  $('#load-more').hidden = activeFilter !== 'all' || visibleLimit >= filtered.length;
-  $('#gallery-count').textContent = activeFilter === 'saved' ? `Сохранено находок: ${visible.length}` : `${visible.length} из ${filtered.length} находок для твоего вдохновения`;
+  if (!gallery) return;
+  gallery.innerHTML = galleryItems.map((item, index) => {
+    const isSaved = saved.has(item.id);
+    const badge = item.verified ? icon('verified', 'social-badge') : icon('person', 'social-badge');
+    return `<article class="social-card tone-${item.tone}" style="animation-delay:${Math.min(index, 7) * 45}ms">
+      <div class="social-media">
+        <button class="social-photo ${item.ratio}" data-action="mood" data-id="${item.id}" aria-label="Открыть образ ${escapeHTML(item.username)}"><img src="${asset(item.id)}" alt="Образ ${escapeHTML(item.username)}" loading="lazy"></button>
+        <button class="social-save" data-action="favorite" data-id="${item.id}" aria-pressed="${isSaved}"><span>+ В капсулу</span></button>
+      </div>
+      <div class="social-footer">
+        <div class="social-user">${badge}<span class="social-username">${escapeHTML(item.username)}</span><span class="social-likes">${icon('heart')}${item.likes}</span></div>
+        <button class="social-view" data-action="mood" data-id="${item.id}">${icon('search')}Просмотреть</button>
+      </div>
+    </article>`;
+  }).join('');
+  const count = $('#gallery-count');
+  if (count) count.textContent = `${galleryItems.length} образов`;
   syncFavorites();
 }
 
@@ -781,13 +756,7 @@ $('.password-toggle').addEventListener('click', event => {
   button.setAttribute('aria-pressed', String(show));
   button.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
 });
-$('#load-more').addEventListener('click', () => {
-  const previous = visibleLimit;
-  visibleLimit += 4;
-  renderGallery();
-  const firstNew = $$('#gallery .gallery-photo')[Math.min(previous, $$('#gallery .gallery-photo').length - 1)];
-  firstNew?.focus({ preventScroll: true });
-});
+// Round 27: #load-more is now a static «Смотреть полностью» link to the full Instagram feed.
 $('.menu-toggle').addEventListener('click', () => {
   const open = $('#mobile-nav').hidden;
   $('#mobile-nav').hidden = !open;
