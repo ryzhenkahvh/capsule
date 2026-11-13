@@ -154,3 +154,63 @@
   .compare-ref-offer .compare-ref-store{display:none}
 }
 @media(prefers-reduced-motion:reduce){.compare-ref-offer{transition:none}}
+
+/* ---- Round 20: hero phone collage matched to image-4 / supplied phone crop ---- */
+.home .editorial-art{height:auto;max-width:560px;aspect-ratio:523/716;width:100%}
+.home .editorial-phone{left:-1.5%;top:13.2%;width:54%;height:auto;aspect-ratio:230/435;border:0;background:transparent;padding:0;border-radius:0;overflow:visible;box-shadow:none;transform:perspective(900px) rotate(-2deg) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transform-origin:50% 50%;z-index:2}
+.home .editorial-phone:hover{transform:perspective(900px) rotate(-1deg) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-4px)}
+.home .editorial-phone>img{width:100%;height:100%;object-fit:contain;border-radius:0;display:block;filter:drop-shadow(0 14px 22px rgba(40,10,14,.22))}
+.home .editorial-phone-camera{display:none}
+.home .editorial-arrow{left:21%;top:1.5%;width:29%;height:13%;transform:none;z-index:6;stroke:#7a2a2e;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.home .editorial-product{background:#ffeded!important;border:0;border-radius:6px;padding:9px 9px 10px;box-shadow:0 14px 26px rgba(70,25,30,.22);text-align:left;width:37%;z-index:4}
+.home .editorial-product-photo{background:linear-gradient(180deg,#ffffff 0%,#fdfdfd 70%,#f7f7f7 100%);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 1px 2px rgba(0,0,0,.04);overflow:hidden}
+.home .editorial-product-photo img{object-fit:contain;mix-blend-mode:multiply}
+.home .editorial-product strong{display:block;text-align:left;font-family:var(--sans);font-weight:600;font-size:15px;line-height:1.2;color:#3a3a3a;margin-top:9px;letter-spacing:-.2px}
+.home .editorial-product-link{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;font-family:var(--sans);font-weight:700;font-size:12px;color:#8a2f34;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.home .editorial-product-link .icon{width:16px;height:16px;flex-shrink:0;stroke:#8a2f34;fill:none;stroke-width:1.8}
+.home .editorial-sweater{top:2%;right:12%;transform:rotate(-15deg);z-index:5}
+.home .editorial-sweater .editorial-product-photo{height:172px}
+.home .editorial-sweater .editorial-product-photo img{width:100%;height:100%;object-fit:contain;padding:0;transform:scale(1.04)}
+.home .editorial-belt{top:35%;right:7%;transform:rotate(-7deg);z-index:4;width:35%}
+.home .editorial-belt .editorial-product-photo{height:118px}
+.home .editorial-belt .editorial-product-photo img{width:100%;height:100%;object-fit:contain;padding:0;transform:scale(1.28)}
+.home .editorial-trousers{top:63%;right:3%;transform:rotate(-8deg);z-index:3;width:38.5%}
+.home .editorial-trousers .editorial-product-photo{height:186px}
+.home .editorial-trousers .editorial-product-photo img{width:100%;height:100%;object-fit:contain;padding:2px 8px}
+.home .editorial-product:hover{transform:rotate(0deg) translateY(-4px);box-shadow:0 18px 32px rgba(70,25,30,.28);z-index:6}
+@media(max-width:1200px){
+  .home .editorial-art{max-width:480px}
+}
+@media(max-width:1100px){
+  .home .editorial-art{max-width:460px}
+  .home .editorial-product strong{font-size:13px}
+  .home .editorial-product-link{font-size:11px}
+  .home .editorial-sweater .editorial-product-photo{height:150px}
+  .home .editorial-belt .editorial-product-photo{height:104px}
+  .home .editorial-trousers .editorial-product-photo{height:164px}
+}
+@media(max-width:960px){
+  .home .hero-art{width:100%;max-width:520px;height:auto;aspect-ratio:523/780;margin:8px auto 0}
+  .home .editorial-phone{left:-1.5%;top:13.2%;width:54%;height:auto;aspect-ratio:230/435;border:0;border-radius:0}
+  .home .editorial-phone>img{border-radius:0}
+  .home .editorial-product{width:37%;padding:8px}
+  .home .editorial-sweater{top:1.5%;right:10%}
+  .home .editorial-belt{top:35%;right:6%}
+  .home .editorial-trousers{top:63%;right:4%}
+  .home .editorial-sweater .editorial-product-photo{height:clamp(110px,30vw,172px)}
+  .home .editorial-belt .editorial-product-photo{height:clamp(76px,21vw,118px)}
+  .home .editorial-trousers .editorial-product-photo{height:clamp(120px,33vw,186px)}
+  .home .editorial-product strong{font-size:clamp(11px,3vw,15px);margin-top:7px}
+  .home .editorial-product-link{font-size:clamp(10px,2.6vw,12px)}
+  .home .editorial-arrow{left:21%;top:1.5%;width:29%;height:13%}
+}
+@media(max-width:600px){
+  .home .editorial-trousers{right:10%}
+  .home .editorial-product{padding:6px;border-radius:5px}
+  .home .editorial-product-link .icon{width:13px;height:13px}
+  .home .editorial-product strong{margin-top:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home .editorial-phone,.home .editorial-phone:hover{transform:rotate(-2deg)}
+  .home .editorial-product:hover{transform:rotate(0deg)}
+}
