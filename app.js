@@ -34,6 +34,7 @@ const offers = [
   { name: 'Wildberries', letter: 'W', color: 'purple', factor: 1.08 }
 ];
 const products = {
+  skirt: { id: 'skirt', name: 'Юбка атласная с кружевом миди', short: 'Юбка миди', price: 14.60, image: 'dress', category: 'ОДЕЖДА · ПРИМЕР ПОИСКА', description: 'Атласная юбка миди с кружевной отделкой. Пример экрана поиска товара из референса.', specs: { 'Материал': 'Атлас', 'Длина': 'Миди', 'Отделка': 'Кружево', 'Цвет': 'Молочный' }, contain: false, audience: 'women' },
   sweater: { id: 'sweater', name: 'Свитер OGGI', short: 'Свитер OGGI', price: 75.24, image: 'sweater', category: 'ОДЕЖДА · ПРИМЕР ИЗ ВАЙРФРЕМА', description: 'Тонкий бордовый свитер — спокойный акцент для женского или мужского образа. Сравни предложения и выбери свой размер.', specs: { 'Бренд': 'OGGI', 'Материал': 'Трикотаж', 'Состав': 'Вискоза 70%, полиэстер 30%', 'Цвет': 'Бордовый', 'Размеры': 'XS–XL', 'Сезон': 'Демисезон' }, contain: true, audience: 'women' },
   belt: { id: 'belt', name: 'Кожаный ремень', short: 'Кожаный ремень', price: 70.78, image: 'belt', category: 'АКСЕССУАРЫ · ПРИМЕР ТОВАРА', description: 'Тонкий коричневый ремень с латунной пряжкой. Завершает образ и работает и с брюками, и с платьем.', specs: { 'Материал': 'Кожа', 'Цвет': 'Коричневый', 'Ширина': '2 см', 'Размеры': 'S–L' }, contain: true, audience: 'all' },
   'gray-trousers': { id: 'gray-trousers', name: 'Серые брюки прямого кроя', short: 'Серые брюки', price: 120.90, image: 'gray-trousers', category: 'ОДЕЖДА · ПРИМЕР ТОВАРА', description: 'Графитовые брюки со стрелками и свободной посадкой. База для городского гардероба.', specs: { 'Материал': 'Костюмная ткань', 'Крой': 'Прямой', 'Посадка': 'Средняя', 'Цвет': 'Графитовый', 'Размеры': 'S–XXL' }, contain: true, audience: 'men' },
@@ -296,7 +297,8 @@ function setFilter(filter, scroll = false) {
 const compareProducts = {
   sweater: { title: 'Свитер OGGI', query: 'свитер OGGI бордовый', specs: [['Бренд', 'OGGI'], ['Состав', 'Вискоза 70%, полиэстер 30%'], ['Размеры', 'XS · S · M · L · XL'], ['Цвет', 'Бордовый']], offers: [['Wildberries', 'W', 'purple', 75.24], ['Ozon', 'O', 'blue', 86.78], ['Lamoda', 'L', 'black', 102.03]] },
   belt: { title: 'Кожаный ремень', query: 'ремень кожаный коричневый', specs: [['Материал', 'Кожа'], ['Ширина', '2 см'], ['Размеры', 'S · M · L'], ['Цвет', 'Коричневый']], offers: [['Wildberries', 'W', 'purple', 70.78], ['Ozon', 'O', 'blue', 79.40], ['Lamoda', 'L', 'black', 89.00]] },
-  'gray-trousers': { title: 'Серые брюки', query: 'брюки серые прямые со стрелками', specs: [['Крой', 'Прямой'], ['Посадка', 'Средняя'], ['Размеры', 'S · M · L · XL · XXL'], ['Цвет', 'Графитовый']], offers: [['Wildberries', 'W', 'purple', 120.90], ['Ozon', 'O', 'blue', 132.50], ['Lamoda', 'L', 'black', 149.00]] }
+  'gray-trousers': { title: 'Серые брюки', query: 'брюки серые прямые со стрелками', specs: [['Крой', 'Прямой'], ['Посадка', 'Средняя'], ['Размеры', 'S · M · L · XL · XXL'], ['Цвет', 'Графитовый']], offers: [['Wildberries', 'W', 'purple', 120.90], ['Ozon', 'O', 'blue', 132.50], ['Lamoda', 'L', 'black', 149.00]] },
+  skirt: { title: 'Юбка атласная с кружевом миди', query: 'юбка атласная с кружевом миди', photo: '/assets/compare-skirt-model.jpg', thumbs: [1,2,3,4,5].map(i => `/assets/skirt-offer-${i}.jpg`), specs: [['Материал', 'Атлас'], ['Длина', 'Миди'], ['Отделка', 'Кружево'], ['Цвет', 'Молочный']], offers: [['Магазин 1', '1', 'yellow', 14.60], ['Магазин 2', '2', 'blue', 75.12], ['Магазин 3', '3', 'black', 81.15], ['Магазин 4', '4', 'purple', 157.44], ['Магазин 5', '5', 'yellow', 229.99]] }
 };
 let selectedOffer = null;
 
@@ -304,13 +306,15 @@ function openCompare(id) {
   const data = compareProducts[id];
   const product = products[id];
   if (!data || !product) return;
-  const min = Math.min(...data.offers.map(o => o[3]));
-  const max = Math.max(...data.offers.map(o => o[3]));
-  $('#compare-content').innerHTML = `<div class="compare-kicker">ПРИМЕР ИЗ ВАЙРФРЕМА · ЦЕНЫ ИЛЛЮСТРАТИВНЫЕ</div><div class="compare-layout"><div class="compare-photo"><img src="${asset('couple')}" alt="Пара в бордовых образах: свитер, ремень и серые брюки"><button class="hotspot hotspot-sweater" data-action="compare" data-id="sweater" aria-pressed="${id === 'sweater'}" aria-label="Показать свитер OGGI">${icon('heart')}</button><button class="hotspot hotspot-belt" data-action="compare" data-id="belt" aria-pressed="${id === 'belt'}" aria-label="Показать кожаный ремень">${icon('heart')}</button><button class="hotspot hotspot-gray-trousers" data-action="compare" data-id="gray-trousers" aria-pressed="${id === 'gray-trousers'}" aria-label="Показать серые брюки">${icon('heart')}</button><span class="compare-photo-label">Нажимай на сердечки, чтобы переключать вещи в образе.</span></div><div class="compare-copy"><div class="compare-product-heading"><img src="${asset(product.image)}" alt=""><div><div class="section-index">НАЙДЕНО ПО ОБРАЗУ</div><h2 id="compare-title">${escapeHTML(data.title)}</h2></div></div><dl class="compare-specs">${data.specs.map(([k, v]) => `<div><dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd></div>`).join('')}</dl><div class="compare-query">${icon('search')}<span>Поиск товара: ${escapeHTML(data.query)}</span></div><div class="compare-offers-heading"><h3>Сравниваем предложения</h3><span>Разница до ${money(max - min)}</span></div><div class="compare-offers">${data.offers.map(([name, letter, color, price], i) => `<article class="compare-offer ${i === 0 ? 'best' : ''}"><span class="store-avatar store-${color}">${letter}</span><span class="compare-offer-name">${name}</span><strong>${money(price)}</strong><small>${i === 0 ? 'Лучшая цена в примере' : 'Демо-предложение'}</small><button data-action="offer" data-id="${id}" data-store="${name}">Подробнее ${icon('arrow')}</button></article>`).join('')}</div><div class="compare-actions"><button class="button button-wine" data-action="favorite" data-id="${id}" aria-pressed="${saved.has(id)}">${icon('heart')}<span>${saved.has(id) ? 'В капсуле' : 'Сохранить вещь'}</span></button><button class="button button-outline" data-action="look" data-id="together">Весь образ ${icon('arrow')}</button></div><div class="compare-switcher" role="group" aria-label="Выбрать вещь">${Object.keys(compareProducts).map(key => `<button data-action="compare" data-id="${key}" aria-pressed="${key === id}">${escapeHTML(products[key].short)}</button>`).join('')}</div></div></div><p class="demo-notice">${icon('shield')}Это демонстрация экрана из вайрфрейма. Цены, наличие и переходы в магазины не подключены к реальным каталогам.</p>`;
+  const brl = value => `${value.toFixed(2).replace('.', ',')} Б`;
+  const photo = data.photo || asset('couple');
+  const isLook = !data.photo;
+  const hotspots = isLook ? `<button class="hotspot hotspot-sweater" data-action="compare" data-id="sweater" aria-pressed="${id === 'sweater'}" aria-label="Показать свитер OGGI">${icon('heart')}</button><button class="hotspot hotspot-belt" data-action="compare" data-id="belt" aria-pressed="${id === 'belt'}" aria-label="Показать кожаный ремень">${icon('heart')}</button><button class="hotspot hotspot-gray-trousers" data-action="compare" data-id="gray-trousers" aria-pressed="${id === 'gray-trousers'}" aria-label="Показать серые брюки">${icon('heart')}</button>` : '';
+  $('#compare-content').innerHTML = `<div class="compare-ref"><img class="compare-ref-mascot" src="${asset('mascot-hello')}" alt="" aria-hidden="true"><div class="compare-ref-panel"><div class="compare-ref-photo"><img src="${photo}" alt="${escapeHTML(data.title)}">${hotspots}</div><div class="compare-ref-results"><h2 id="compare-title" class="compare-ref-title">Поиск товара: <span>${escapeHTML(data.title)}</span></h2><div class="compare-ref-offers">${data.offers.map(([name, letter, color, price], i) => `<button class="compare-ref-offer ${i === 0 ? 'best' : ''}" data-action="offer" data-id="${id}" data-store="${escapeHTML(name)}" aria-label="${escapeHTML(name)}: ${brl(price)}"><img src="${data.thumbs ? data.thumbs[i] : asset(product.image)}" alt=""><span><span class="compare-ref-price">${brl(price)}</span>${i === 0 ? '<small>самая дешёвая цена</small>' : ''}</span><span class="compare-ref-store">${escapeHTML(name)}</span></button>`).join('')}</div><div class="compare-ref-meta" role="group" aria-label="Выбрать вещь">${Object.keys(compareProducts).map(key => `<button data-action="compare" data-id="${key}" aria-pressed="${key === id}">${escapeHTML(products[key].short)}</button>`).join('')}<button data-action="favorite" data-id="${id}" aria-pressed="${saved.has(id)}">${saved.has(id) ? 'В капсуле' : 'Сохранить вещь'}</button></div></div></div><p class="demo-notice">${icon('shield')}Демонстрация экрана из референса. Цены и предложения иллюстративные.</p></div>`;
   const wasOpen = $('#compare-dialog').open;
   openDialog('compare-dialog');
   syncFavorites();
-  if (wasOpen) $(`.compare-switcher [data-id="${id}"]`)?.focus({ preventScroll: true });
+  if (wasOpen) $(`.compare-ref-meta [data-id="${id}"]`)?.focus({ preventScroll: true });
 }
 
 function setAudience(audience) {
@@ -713,7 +717,7 @@ document.addEventListener('click', event => {
     if (!wasSaved && saved.has(id)) burstHearts(target);
     const label = $('#product-content [data-action="favorite"] span');
     if (label && looks[id]) label.textContent = saved.has(id) ? 'Образ сохранён' : 'Сохранить капсулу';
-    const compareLabel = $('#compare-content [data-action="favorite"] span');
+    const compareLabel = $('#compare-content .compare-ref-meta [data-action="favorite"]');
     if (compareLabel) compareLabel.textContent = saved.has(id) ? 'В капсуле' : 'Сохранить вещь';
   }
   if (action === 'register') openAuth('register');
@@ -814,7 +818,7 @@ dropZone.addEventListener('drop', event => { if (!searchBusy) acceptPhoto(event.
 window.addEventListener('dragover', event => { if (event.dataTransfer?.types.includes('Files')) event.preventDefault(); });
 window.addEventListener('drop', event => { if (event.dataTransfer?.types.includes('Files')) event.preventDefault(); });
 
-$('.phone-tabs').addEventListener('keydown', event => {
+$('.phone-tabs')?.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
   const tabs = $$('[data-phone-tab]');
