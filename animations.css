@@ -464,3 +464,15 @@
 .hero-bottom.is-marquee>.container{animation:ticker-scroll 14s linear infinite!important}
 @media(max-width:760px){.hero-bottom.is-marquee>.container{animation-duration:12s!important}}
 .hero-bottom.is-marquee.is-paused>.container{animation-play-state:paused!important}
+
+/* Round 8: quieter leopard, solid burgundy feed, footer social links */
+.capsules{background:linear-gradient(rgba(110,36,39,.8),rgba(110,36,39,.8)),url(/assets/leopard-pink.webp) center/520px auto repeat!important}
+.inspiration{background:#4F1A1C!important}
+.inspiration-heading>p{color:#FFD3D5!important}
+.footer-figma .footer-socials a{width:32px;height:32px;border:0;background:none;color:#f0d4de;padding:0;display:inline-grid;place-items:center;transition:transform .25s var(--ease),color .25s}
+.footer-figma .footer-socials a:hover{transform:translateY(-3px);color:#fff}
+.footer-figma .footer-socials a .icon{width:18px;height:18px}
+.inspiration .section-index,.inspiration h2,.inspiration-heading p,.inspiration-heading>p{color:#FFD3D5!important}
+.inspiration h2 em{color:#fff2eb!important}
+.capsules{background:linear-gradient(rgba(110,36,39,.9),rgba(110,36,39,.9)),url(/assets/leopard-pink.webp) center/520px auto repeat!important}
+.capsules-copy h2,.capsules-copy p{color:#fff!important;text-shadow:0 1px 10px rgba(60,16,20,.35)}
