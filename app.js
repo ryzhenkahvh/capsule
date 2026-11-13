@@ -473,7 +473,7 @@ function openSponsor(id) {
   const s = sponsors[id];
   if (!s) { openInfo('brands'); return; }
   $('#info-title').textContent = s.name;
-  $('#info-content').innerHTML = `<div class="sponsor-modal">${s.logo ? `<img class="sponsor-modal-logo" src="${s.logo}" alt="${escapeHTML(s.name)}">` : ''}<p class="sponsor-handle">${escapeHTML(s.handle)}</p><p>Смотри коллекции и образы бренда — переходи в Instagram${s.site ? ' или на сайт' : ''}.</p>${sponsorLinks(s)}</div>`;
+  $('#info-content').innerHTML = `<div class="sponsor-modal">${s.logo ? `<img class="sponsor-modal-logo" src="${s.logo}" alt="${escapeHTML(s.name)}">` : ''}<p class="sponsor-handle">${escapeHTML(s.handle.replace(/^@/, ''))}</p><p class="sponsor-note">Смотри коллекции и образы бренда — переходи в Instagram${s.site ? ' или на сайт' : ''}.</p>${sponsorLinks(s)}</div>`;
   openDialog('info-dialog');
 }
 function openInfo(type) {

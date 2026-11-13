@@ -483,9 +483,15 @@
 .home .inspiration .social-card{box-shadow:0 6px 20px rgba(70,25,30,.16)}
 
 /* ---- Round 28: sponsor brand modal (Instagram + site links) ---- */
+/* R32: compact sponsor card so the action buttons are always visible without scrolling */
+#info-dialog:has(.sponsor-modal){padding:30px 32px 26px}
+#info-dialog:has(.sponsor-modal) h2{font-size:34px;margin-bottom:10px}
+#info-dialog:has(.sponsor-modal) .section-index{margin-bottom:10px}
 .sponsor-modal{text-align:center}
-.sponsor-modal-logo{display:block;max-width:200px;max-height:90px;width:auto;height:auto;margin:6px auto 14px;object-fit:contain}
-.sponsor-handle{font-family:Manrope,sans-serif;font-weight:700;color:#6e2427;font-size:15px;margin:0 0 8px}
-.sponsor-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
-.sponsor-links .button{gap:8px}
+.sponsor-modal-logo{display:block;max-width:170px;max-height:66px;width:auto;height:auto;margin:2px auto 10px;object-fit:contain}
+.sponsor-handle{font-family:Manrope,sans-serif;font-weight:700;color:#6e2427;font-size:15px;margin:0 0 6px}
+.sponsor-note{font-size:12px!important;line-height:1.6!important;color:#a86b70!important;margin:0 auto!important;max-width:340px}
+.sponsor-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.sponsor-links .button{gap:8px;margin-top:0!important;min-height:44px}
 .sponsor-links .icon{width:17px;height:17px}
+@media(max-width:480px){#info-dialog:has(.sponsor-modal){padding:26px 22px 22px}#info-dialog:has(.sponsor-modal) h2{font-size:30px}.sponsor-modal-logo{max-height:58px;margin-bottom:8px}.sponsor-links{margin-top:14px}}
