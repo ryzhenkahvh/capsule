@@ -460,7 +460,7 @@ const sponsors = {
   lydress: { name: 'Love Yourself', handle: '@ly_dress.by', instagram: 'https://www.instagram.com/ly_dress.by', site: '', logo: '/assets/sponsor1-tight.png' },
   solo: { name: 'SOLO', handle: '@solo_style_minsk', instagram: 'https://www.instagram.com/solo_style_minsk', site: '', logo: '/assets/sponsor2-tight.png' },
   mazhorka: { name: 'МаЖорКА', handle: '@mazhorka2_shop_minsk', instagram: 'https://www.instagram.com/mazhorka2_shop_minsk', site: '', logo: '/assets/sponsor6-tight.png' },
-  time1648: { name: '16:48', handle: '@1648.style', instagram: 'https://www.instagram.com/1648.style', site: '', logo: '/brands/time-1648-led.png' },
+  time1648: { name: '16:48', handle: '@1648.style', instagram: 'https://www.instagram.com/1648.style', site: '', logo: '/brands/time-1648-wine.png' },
   kejt: { name: 'Кейт Ушал', handle: '@w_w.katyushkins', instagram: 'https://www.instagram.com/w_w.katyushkins', site: '', logo: '/assets/sponsor5-tight.png' },
   maymont: { name: 'Maymont', handle: '@maymont.story', instagram: 'https://www.instagram.com/maymont.story', site: 'https://maymont.by', logo: '/assets/sponsor3-tight.png' },
   morcilini: { name: 'Morcilini', handle: '@morcilini', instagram: 'https://www.instagram.com/morcilini', site: 'https://morcilini.com', logo: '' }
