@@ -476,3 +476,13 @@
 .inspiration h2 em{color:#fff2eb!important}
 .capsules{background:linear-gradient(rgba(110,36,39,.9),rgba(110,36,39,.9)),url(/assets/leopard-pink.webp) center/520px auto repeat!important}
 .capsules-copy h2,.capsules-copy p{color:#fff!important;text-shadow:0 1px 10px rgba(60,16,20,.35)}
+
+/* Round 9: visible locked-wheel note; "how it works" burgundy like the reference */
+.info-modal .rewards-profile .wheel-locked,.rewards-profile .wheel-locked{color:#fff5f0!important;background:rgba(255,245,240,.1)!important;border:1px solid rgba(255,211,213,.35)}
+.how{background:linear-gradient(112deg,#6E2427 0%,#4F1A1C 100%)!important;color:#fff2eb}
+.how h2,.how .how-title,.how h3{color:#fff2eb!important}
+.how p,.how li,.how small{color:#f3dfe3!important}
+.how .section-index{color:#FFD3D5!important}
+.how .step-icon{background:#f8e6e5!important}
+.how .step-icon .icon{color:#6E2427!important}
+.how .how-step a,.how .how-step button,.how .how-step a span,.how .how-step button span{color:#FFD3D5!important;background-image:linear-gradient(currentColor,currentColor)}
