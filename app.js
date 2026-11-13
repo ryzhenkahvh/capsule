@@ -456,7 +456,9 @@ async function submitNewPassword(event) {
 // Round 28: real sponsor links (Instagram + site), opened in a brand modal.
 const sponsors = {
   shevchik: { name: 'Шевчик', handle: '@shevchik.store', instagram: 'https://www.instagram.com/shevchik.store', site: '', logo: '/assets/sponsor4-tight.png' },
+  modnica: { name: 'MODница', handle: '@modnica_green', instagram: 'https://www.instagram.com/modnica_green', site: '', logo: '/brands/mod-tight.png' },
   lydress: { name: 'Love Yourself', handle: '@ly_dress.by', instagram: 'https://www.instagram.com/ly_dress.by', site: '', logo: '/assets/sponsor1-tight.png' },
+  solo: { name: 'SOLO', handle: '@solo_style_minsk', instagram: 'https://www.instagram.com/solo_style_minsk', site: '', logo: '/assets/sponsor2-tight.png' },
   mazhorka: { name: 'МаЖорКА', handle: '@mazhorka2_shop_minsk', instagram: 'https://www.instagram.com/mazhorka2_shop_minsk', site: '', logo: '/assets/sponsor6-tight.png' },
   time1648: { name: '16:48', handle: '@1648.style', instagram: 'https://www.instagram.com/1648.style', site: '', logo: '/brands/time-1648-led.png' },
   kejt: { name: 'Кейт Ушал', handle: '@w_w.katyushkins', instagram: 'https://www.instagram.com/w_w.katyushkins', site: '', logo: '/assets/sponsor5-tight.png' },
@@ -474,12 +476,6 @@ function openSponsor(id) {
   $('#info-content').innerHTML = `<div class="sponsor-modal">${s.logo ? `<img class="sponsor-modal-logo" src="${s.logo}" alt="${escapeHTML(s.name)}">` : ''}<p class="sponsor-handle">${escapeHTML(s.handle)}</p><p>Смотри коллекции и образы бренда — переходи в Instagram${s.site ? ' или на сайт' : ''}.</p>${sponsorLinks(s)}</div>`;
   openDialog('info-dialog');
 }
-function openSponsorList() {
-  $('#info-title').textContent = 'Бренды и магазины';
-  $('#info-content').innerHTML = `<p>Наши партнёры и любимые бренды. Переходи в Instagram или на сайт, чтобы посмотреть коллекции.</p><div class="sponsor-list">${Object.values(sponsors).map(s => `<div class="sponsor-list-item">${s.logo ? `<img class="sponsor-list-logo" src="${s.logo}" alt="${escapeHTML(s.name)}">` : `<span class="sponsor-list-name">${escapeHTML(s.name)}</span>`}<div class="sponsor-list-meta"><strong>${escapeHTML(s.name)}</strong><small>${escapeHTML(s.handle)}</small></div>${sponsorLinks(s)}</div>`).join('')}</div>`;
-  openDialog('info-dialog');
-}
-
 function openInfo(type) {
   const current = $('dialog[open]');
   infoReturn = current && ['auth-dialog', 'compare-dialog'].includes(current.id) ? current.id : null;
@@ -730,7 +726,6 @@ document.addEventListener('click', event => {
   if (action === 'mood') openMood(id);
   if (action === 'brand-info') openInfo('brands');
   if (action === 'sponsor') openSponsor(id);
-  if (action === 'sponsor-list') openSponsorList();
   if (action === 'info') openInfo(id);
   if (action === 'contact') openInfo('contact');
   if (action === 'offer') { const offer = compareProducts[id]?.offers.find(o => o[0] === target.dataset.store); if (offer) { selectedOffer = { product: products[id].name, store: offer[0], price: offer[3] }; openInfo('offer'); } }

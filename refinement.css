@@ -489,12 +489,3 @@
 .sponsor-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 .sponsor-links .button{gap:8px}
 .sponsor-links .icon{width:17px;height:17px}
-.sponsor-list{display:flex;flex-direction:column;gap:14px;margin-top:18px}
-.sponsor-list-item{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#faf3f0;border:1px solid #efd9dc;border-radius:14px;padding:14px 16px}
-.sponsor-list-logo{width:96px;height:44px;object-fit:contain;flex-shrink:0}
-.sponsor-list-name{font-family:var(--serif);font-size:20px;color:#6e2427;width:96px;flex-shrink:0}
-.sponsor-list-meta{display:flex;flex-direction:column;gap:2px;min-width:120px}
-.sponsor-list-meta strong{font-size:15px;color:#6e2427}
-.sponsor-list-meta small{font-size:12px;color:#a86b70}
-.sponsor-list-item .sponsor-links{margin-top:0;margin-left:auto}
-@media(max-width:600px){.sponsor-list-item{flex-direction:column;align-items:flex-start}.sponsor-list-item .sponsor-links{margin-left:0;width:100%}.sponsor-list-logo,.sponsor-list-name{width:auto}}
