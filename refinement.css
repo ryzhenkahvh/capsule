@@ -216,8 +216,8 @@
 }
 
 /* ---- Round 21: hand icon, comparison collage per image-8, cream compare modal per image-10 ---- */
-.home .how-step .step-icon .hand-glyph{display:block;width:30px;height:34px;color:#fff2eb;background:currentColor;-webkit-mask:url('/assets/step-hand.png') center/contain no-repeat;mask:url('/assets/step-hand.png') center/contain no-repeat;transition:transform .35s var(--ease)}
-.home .how-step:hover .step-icon .hand-glyph{transform:scale(1.14) rotate(-7deg)}
+.home .how-step .step-icon .hand-icon{display:block;width:26px;height:31px;color:#fff2eb;transition:transform .35s var(--ease)}
+.home .how-step:hover .step-icon .hand-icon{transform:scale(1.14) rotate(-7deg)}
 
 .home .comparison-stage{height:600px}
 .home .comparison-stage .phone-shell{left:50%;top:6px;width:252px;height:560px;transform:translateX(-50%) rotate(2deg);border-width:8px;border-radius:40px}
@@ -259,13 +259,9 @@
 }
 
 /* ---- Round 22: capsules section -> image-11 (nikitt.fs leather-jacket look, dusty leopard) ---- */
-.home .capsules{background:#d1a7a8 url(/assets/leopard-dusty.webp) center/460px auto repeat!important}
-.home .capsules-copy h2{color:var(--wine)!important;text-shadow:none!important}
-.home .capsules-copy>p{color:#fff7f4!important;text-shadow:0 1px 9px rgba(90,38,44,.22)!important}
-.home .capsules .section-index{color:var(--wine)!important}
-.home .capsules .section-index span{background:var(--wine)!important}
-.home .capsules .button-light{background:transparent!important;border:1.5px solid #fff3ef!important;color:var(--wine)!important;box-shadow:none!important}
-.home .capsules .button-light:hover{background:rgba(255,243,239,.16)!important}
+/* R23: capsules background reverted to previous dark-wine leopard (animations.css) */
+.home .capsules .section-index{color:#EBABAD!important}
+.home .capsules .section-index span{background:#EBABAD!important}
 
 /* main photo: plain rectangle, no white frame */
 .home .collage-main{background:none!important;padding:0!important;box-shadow:0 16px 34px rgba(70,26,31,.30)!important;border-radius:0!important}
@@ -281,7 +277,7 @@
 .home .collage-side-photo img{border-radius:2px!important;object-fit:cover}
 
 /* handwriting */
-.home .collage-handwriting{color:#75363b!important;font-size:33px;line-height:.98}
+.home .collage-handwriting{color:#fff5eb!important;font-size:30px;line-height:.98}
 .home .collage-handwriting>svg{display:none}
 
 /* profile card -> @nikitt.fs social post */
@@ -298,12 +294,12 @@
 
 @media(min-width:961px){
   .home .capsule-collage{width:660px;height:585px;max-width:100%}
-  .home .collage-main{left:88px;top:0;width:322px;height:480px;transform:none;z-index:2}
+  .home .collage-main{left:88px;top:0;width:290px;height:438px;transform:none;z-index:2}
   .home .blouse-polaroid{left:10px;top:52px;width:150px;transform:rotate(-8deg);z-index:4}
   .home .blouse-polaroid img{height:200px}
   .home .trousers-polaroid{left:0;top:252px;width:138px;transform:rotate(-4deg);z-index:4}
   .home .trousers-polaroid img{height:178px}
-  .home .collage-handwriting{right:190px;top:8px;transform:rotate(-2deg);z-index:5}
+  .home .collage-handwriting{right:205px;top:8px;transform:rotate(-2deg);z-index:5}
   .home .side-back{right:0;top:36px;width:180px;height:300px;transform:rotate(5deg);z-index:3}
   .home .side-profile{right:46px;top:222px;width:212px;height:332px;transform:rotate(-4deg);z-index:4}
   .home .capsule-profile{left:112px;bottom:0;width:270px;transform:rotate(-2deg);z-index:6}
@@ -320,4 +316,28 @@
   .home .capsule-profile{position:relative;left:auto;right:auto;bottom:auto;width:100%;margin-top:12px;transform:none}
   .home .garment-polaroid,.home .collage-side-photo,.home .collage-handwriting{display:none}
   .home .profile-swatches>img{height:56px}
+}
+
+/* ---- Round 23: enlarge comparison-phone text (block 01) ---- */
+@media(min-width:961px){
+  .home .comparison-stage .phone-app-header strong{font-size:19px}
+  .home .comparison-stage .phone-product-image{height:168px}
+  .home .comparison-stage .phone-product-title h3{font-size:12px;line-height:1.4}
+  .home .comparison-stage .phone-product-title .icon{width:18px;height:18px}
+  .home .comparison-stage .phone-rating{font-size:9.5px}
+  .home .comparison-stage .phone-rating small{font-size:8px}
+  .home .comparison-stage .phone-rating .icon{width:11px;height:11px}
+  .home .comparison-stage .phone-price>strong{font-size:12.5px}
+  .home .comparison-stage .phone-panel{height:124px}
+  .home .comparison-stage .store-row{font-size:10px;height:30px}
+  .home .comparison-stage .store-row>strong{font-size:10px}
+  .home .comparison-stage .store-row>.icon{width:11px;height:11px}
+  .home .comparison-stage .store-avatar{width:20px;height:20px;font-size:9px}
+  .home .comparison-stage .phone-tabs-bottom>button{font-size:9px}
+  .home .comparison-stage .phone-tabs-bottom>button span{font-size:9px}
+  .home .comparison-stage .phone-tabs-bottom>button .icon{width:16px;height:16px}
+  .home .comparison-stage .specs-card{left:-3%!important}
+  .home .comparison-stage .specs-card h3{font-size:14px!important}
+  .home .comparison-stage .specs-card dt{font-size:11px!important}
+  .home .comparison-stage .specs-card dd{font-size:13px!important}
 }
