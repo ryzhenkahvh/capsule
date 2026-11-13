@@ -214,3 +214,46 @@
   .home .editorial-phone,.home .editorial-phone:hover{transform:rotate(-2deg)}
   .home .editorial-product:hover{transform:rotate(0deg)}
 }
+
+/* ---- Round 21: hand icon, comparison collage per image-8, cream compare modal per image-10 ---- */
+.home .how-step .step-icon .hand-glyph{display:block;width:30px;height:34px;color:#fff2eb;background:currentColor;-webkit-mask:url('/assets/step-hand.png') center/contain no-repeat;mask:url('/assets/step-hand.png') center/contain no-repeat;transition:transform .35s var(--ease)}
+.home .how-step:hover .step-icon .hand-glyph{transform:scale(1.14) rotate(-7deg)}
+
+.home .comparison-stage{height:600px}
+.home .comparison-stage .phone-shell{left:50%;top:6px;width:252px;height:560px;transform:translateX(-50%) rotate(2deg);border-width:8px;border-radius:40px}
+.home .comparison-stage .small-polaroid{left:6%;top:22%;width:120px;transform:rotate(-8deg)}
+.home .comparison-stage .small-polaroid img{height:120px;object-position:50% 30%}
+.home .comparison-stage .comp-stairs{top:3%;right:5%;width:24%;transform:rotate(6deg)}
+.home .comparison-stage .review-card{right:0;top:33%;width:196px;transform:rotate(5deg)}
+.home .comparison-stage .buyer-polaroid{right:6%;bottom:1%;width:168px;transform:rotate(6deg)}
+.home .comparison-stage .specs-card{left:-4%;bottom:0;width:182px;transform:rotate(-8deg)}
+.home .comparison-stage .arrow-one{left:16%;top:8%;width:86px;height:78px;transform:rotate(6deg)}
+.home .comparison-stage .arrow-two{right:1%;top:15%;width:52px;height:92px;transform:rotate(-4deg)}
+.home .store-go{margin-left:6px;width:16px;height:16px;border-radius:50%;background:#e8e8e8;color:#555;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.home .store-go .icon{width:9px;height:9px;stroke-width:2}
+.home .phone-tabs-bottom{display:flex;justify-content:space-around;gap:4px;margin-top:8px;border-top:1px solid #ede5e8;border-bottom:0;padding-top:6px}
+.home .phone-tabs-bottom>button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:6.5px;color:#8a8a8a;padding:2px 4px;white-space:nowrap}
+.home .phone-tabs-bottom>button .icon{width:14px;height:14px}
+.home .phone-tabs-bottom>button span{display:block;width:auto;height:auto;background:none;border-radius:0;margin:0;font-size:6.5px}
+.home .phone-tabs-bottom>button[aria-selected=true]{color:var(--wine)}
+.home .phone-tabs-bottom>button[aria-selected=true]:after{display:none}
+.home .buyer-dots{display:flex;gap:4px;justify-content:center;margin-top:6px}
+.home .buyer-dots i{width:5px;height:5px;border-radius:50%;background:#d8c8cc}
+.home .buyer-dots i.on{background:var(--wine)}
+
+.home .compare-modal{background:#fbf7f1;border:0;padding:34px;width:min(1040px,calc(100% - 36px));max-height:calc(100dvh - 24px);overflow:auto}
+.home .compare-modal>.modal-close{background:transparent!important;color:var(--wine)!important;width:40px;height:40px;top:12px;right:12px}
+.home .compare-modal>.modal-close:hover{background:rgba(110,36,39,.08)}
+.home .compare-actions [data-action=favorite][aria-pressed=true] .icon{fill:currentColor;stroke:currentColor}
+.home .hotspot[aria-pressed=true] .icon{fill:currentColor;stroke:currentColor}
+@media(max-width:960px){
+  .home .comparison-stage{height:auto}
+  .home .comparison-stage .phone-shell{position:relative;left:auto;top:auto;transform:none;width:min(320px,100%);height:540px;margin:0 auto}
+  .home .phone-tabs-bottom>button{font-size:9px}
+  .home .phone-tabs-bottom>button span{font-size:9px}
+  .home .store-go{width:20px;height:20px}
+  .home .store-go .icon{width:11px;height:11px}
+}
+@media(max-width:600px){
+  .home .compare-modal{padding:18px 14px;width:calc(100% - 16px)}
+}

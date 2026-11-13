@@ -306,15 +306,17 @@ function openCompare(id) {
   const data = compareProducts[id];
   const product = products[id];
   if (!data || !product) return;
-  const brl = value => `${value.toFixed(2).replace('.', ',')} Б`;
+  const min = Math.min(...data.offers.map(o => o[3]));
+  const max = Math.max(...data.offers.map(o => o[3]));
   const photo = data.photo || asset('couple');
   const isLook = !data.photo;
   const hotspots = isLook ? `<button class="hotspot hotspot-sweater" data-action="compare" data-id="sweater" aria-pressed="${id === 'sweater'}" aria-label="Показать свитер OGGI">${icon('heart')}</button><button class="hotspot hotspot-belt" data-action="compare" data-id="belt" aria-pressed="${id === 'belt'}" aria-label="Показать кожаный ремень">${icon('heart')}</button><button class="hotspot hotspot-gray-trousers" data-action="compare" data-id="gray-trousers" aria-pressed="${id === 'gray-trousers'}" aria-label="Показать серые брюки">${icon('heart')}</button>` : '';
-  $('#compare-content').innerHTML = `<div class="compare-ref"><img class="compare-ref-mascot" src="${asset('mascot-hello')}" alt="" aria-hidden="true"><div class="compare-ref-panel"><div class="compare-ref-photo"><img src="${photo}" alt="${escapeHTML(data.title)}">${hotspots}</div><div class="compare-ref-results"><h2 id="compare-title" class="compare-ref-title">Поиск товара: <span>${escapeHTML(data.title)}</span></h2><div class="compare-ref-offers">${data.offers.map(([name, letter, color, price], i) => `<button class="compare-ref-offer ${i === 0 ? 'best' : ''}" data-action="offer" data-id="${id}" data-store="${escapeHTML(name)}" aria-label="${escapeHTML(name)}: ${brl(price)}"><img src="${data.thumbs ? data.thumbs[i] : asset(product.image)}" alt=""><span><span class="compare-ref-price">${brl(price)}</span>${i === 0 ? '<small>самая дешёвая цена</small>' : ''}</span><span class="compare-ref-store">${escapeHTML(name)}</span></button>`).join('')}</div><div class="compare-ref-meta" role="group" aria-label="Выбрать вещь">${Object.keys(compareProducts).map(key => `<button data-action="compare" data-id="${key}" aria-pressed="${key === id}">${escapeHTML(products[key].short)}</button>`).join('')}<button data-action="favorite" data-id="${id}" aria-pressed="${saved.has(id)}">${saved.has(id) ? 'В капсуле' : 'Сохранить вещь'}</button></div></div></div><p class="demo-notice">${icon('shield')}Демонстрация экрана из референса. Цены и предложения иллюстративные.</p></div>`;
+  const hint = isLook ? '<span class="compare-photo-label">Нажимай на сердечки, чтобы переключать вещи в образе.</span>' : '';
+  $('#compare-content').innerHTML = `<div class="compare-kicker">ПРИМЕР ИЗ ВАЙРФРЕМА · ЦЕНЫ ИЛЛЮСТРАТИВНЫЕ</div><div class="compare-layout"><div class="compare-photo"><img src="${photo}" alt="${escapeHTML(data.title)}">${hotspots}${hint}</div><div class="compare-copy"><div class="compare-product-heading"><img src="${data.thumbs ? data.thumbs[0] : asset(product.image)}" alt=""><div><div class="section-index">НАЙДЕНО ПО ОБРАЗУ</div><h2 id="compare-title">${escapeHTML(data.title)}</h2></div></div><dl class="compare-specs">${data.specs.map(([k, v]) => `<div><dt>${escapeHTML(k)}</dt><dd>${escapeHTML(v)}</dd></div>`).join('')}</dl><div class="compare-query">${icon('search')}<span>Поиск товара: ${escapeHTML(data.query)}</span></div><div class="compare-offers-heading"><h3>Сравниваем предложения</h3><span>Разница до ${money(max - min)}</span></div><div class="compare-offers">${data.offers.map(([name, letter, color, price], i) => `<article class="compare-offer ${i === 0 ? 'best' : ''}"><span class="store-avatar store-${color}">${letter}</span><span class="compare-offer-name">${escapeHTML(name)}</span><strong>${money(price)}</strong><small>${i === 0 ? 'Лучшая цена в примере' : 'Демо-предложение'}</small><button data-action="offer" data-id="${id}" data-store="${escapeHTML(name)}">Подробнее ${icon('arrow')}</button></article>`).join('')}</div><div class="compare-actions"><button class="button button-wine" data-action="favorite" data-id="${id}" aria-pressed="${saved.has(id)}">${icon('heart')}<span>${saved.has(id) ? 'В капсуле' : 'Сохранить вещь'}</span></button><button class="button button-outline" data-action="look" data-id="together">Весь образ ${icon('arrow')}</button></div><div class="compare-switcher" role="group" aria-label="Выбрать вещь">${Object.keys(compareProducts).map(key => `<button data-action="compare" data-id="${key}" aria-pressed="${key === id}">${escapeHTML(products[key].short)}</button>`).join('')}</div></div></div><p class="demo-notice">${icon('shield')}Это демонстрация экрана из вайрфрейма. Цены, наличие и переходы в магазины не подключены к реальным каталогам.</p>`;
   const wasOpen = $('#compare-dialog').open;
   openDialog('compare-dialog');
   syncFavorites();
-  if (wasOpen) $(`.compare-ref-meta [data-id="${id}"]`)?.focus({ preventScroll: true });
+  if (wasOpen) $(`.compare-switcher [data-id="${id}"]`)?.focus({ preventScroll: true });
 }
 
 function setAudience(audience) {
@@ -717,7 +719,7 @@ document.addEventListener('click', event => {
     if (!wasSaved && saved.has(id)) burstHearts(target);
     const label = $('#product-content [data-action="favorite"] span');
     if (label && looks[id]) label.textContent = saved.has(id) ? 'Образ сохранён' : 'Сохранить капсулу';
-    const compareLabel = $('#compare-content .compare-ref-meta [data-action="favorite"]');
+    const compareLabel = $('#compare-content .compare-actions [data-action="favorite"] span');
     if (compareLabel) compareLabel.textContent = saved.has(id) ? 'В капсуле' : 'Сохранить вещь';
   }
   if (action === 'register') openAuth('register');
