@@ -508,3 +508,10 @@
 .how-step .step-link{display:none}
 .how-step p{max-width:250px}
 .how-step h3{max-width:240px}
+
+/* Round 13: hero per approved screenshot */
+.hero-description{max-width:520px;font-size:17px!important;line-height:1.55;color:#fff}
+.hero .button-light{background:#F2A7A8!important;border:1px solid #6E2427;color:#6E2427!important;border-radius:999px;font-size:17px!important;font-weight:500}
+.hero .text-link{color:#6E2427!important;font-size:16px}
+.editorial-product{background:#FFD3D5!important}
+.editorial-product strong{color:#3b1517}
