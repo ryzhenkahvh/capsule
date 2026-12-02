@@ -1,56 +1,31 @@
-import asyncWasmUrl from './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url';
-import plainWasmUrl from './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
-// PHP-compatible visual search: inference and ranking happen locally in the user's browser.
-// Only the model and the public catalog are downloaded; no photo is sent to the model host.
-let modelPromise;
-let catalogPromise;
-const MODEL = 'Xenova/clip-vit-base-patch32';
-async function modelParts() {
-  modelPromise ??= (async () => {
-    const { AutoProcessor, CLIPVisionModelWithProjection, RawImage, env } = await import('@huggingface/transformers');
-    env.backends.onnx.wasm.numThreads = 1; // shared hosting need not enable cross-origin isolation
-    // Safari before 26 needs the non-asyncify build (same fallback as Transformers.js).
-    const safari = /Version\/(\d+).*Safari/.exec(navigator.userAgent);
-    const plain = safari && !/Chrome|Chromium|CriOS|Edg/.test(navigator.userAgent) && Number(safari[1]) < 26;
-    env.backends.onnx.wasm.wasmPaths = {
-      mjs: new URL(`/search-runtime/ort-wasm-simd-threaded${plain ? '' : '.asyncify'}.mjs`, location.origin).href,
-      wasm: new URL(plain ? plainWasmUrl : asyncWasmUrl, location.origin).href,
-    };
-    const [processor, model] = await Promise.all([
-      AutoProcessor.from_pretrained(MODEL),
-      CLIPVisionModelWithProjection.from_pretrained(MODEL, { device: 'wasm', dtype: 'q8' }),
-    ]);
-    return { processor, model, RawImage };
-  })().catch(error => { modelPromise = null; throw error; });
-  return modelPromise;
+// Run inference and ranking off the main UI thread; only one search at a time.
+let worker;
+let sequence = 0;
+const pending = new Map();
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker(new URL('./search-worker.js', import.meta.url), { type: 'module' });
+  worker.onmessage = ({ data }) => {
+    const job = pending.get(data.id);
+    if (!job) return;
+    pending.delete(data.id);
+    if (data.error) job.reject(new Error(data.error));
+    else job.resolve(data.results);
+  };
+  worker.onerror = () => {
+    for (const job of pending.values()) job.reject(new Error('Не удалось запустить поиск в браузере. Попробуй другой браузер или устройство.'));
+    pending.clear();
+    worker.terminate(); worker = null;
+  };
+  return worker;
 }
-async function catalogData() {
-  catalogPromise ??= (async () => {
-    const [meta, binary] = await Promise.all([fetch('/search-data/catalog.json'), fetch('/search-data/catalog.vectors.bin')]);
-    if (!meta.ok || !binary.ok) throw new Error('Каталог временно недоступен.');
-    const [catalog, bytes] = await Promise.all([meta.json(), binary.arrayBuffer()]);
-    if (catalog.model !== MODEL || catalog.dim !== 512 || catalog.count !== catalog.items?.length || bytes.byteLength !== catalog.count * 512 * 4) throw new Error('Каталог повреждён или требует обновления.');
-    return { catalog, vectors: new Float32Array(bytes) };
-  })().catch(error => { catalogPromise = null; throw error; });
-  return catalogPromise;
-}
-export async function searchInBrowser(photo, category = '') {
-  const [{ processor, model, RawImage }, { catalog, vectors }] = await Promise.all([modelParts(), catalogData()]);
-  const source = typeof photo === 'string' ? await RawImage.read(photo) : await RawImage.fromBlob(photo);
-  const { image_embeds } = await model(await processor(source));
-  const query = image_embeds.data;
-  if (query.length !== 512) throw new Error('Не удалось распознать изображение.');
-  let squared = 0;
-  for (const n of query) squared += n * n;
-  const norm = Math.sqrt(squared);
-  if (!Number.isFinite(norm) || norm === 0) throw new Error('Не удалось распознать изображение.');
-  const scores = [];
-  catalog.items.forEach((item, index) => {
-    if (category && category !== item.category) return;
-    let similarity = 0, offset = index * 512;
-    for (let k = 0; k < 512; k++) similarity += query[k] / norm * vectors[offset + k];
-    scores.push({ ...item, similarity: Math.round(similarity * 10000) / 10000 });
+export function searchInBrowser(photo, category = '', audience = 'all') {
+  return new Promise((resolve, reject) => {
+    const id = ++sequence;
+    try {
+      const active = getWorker();
+      pending.set(id, { resolve, reject });
+      active.postMessage({ id, photo, category, audience });
+    } catch (error) { pending.delete(id); reject(error); }
   });
-  scores.sort((a, b) => b.similarity - a.similarity);
-  return scores.slice(0, 24);
 }

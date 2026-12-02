@@ -403,7 +403,7 @@ app.post('/api/search', async (req, res, next) => {
     searchRunning = true; locked = true;
     const bytes = await fs.readFile(file);
     let results;
-    try { results = await searchPhoto(bytes, { category: req.body?.category || null }); }
+    try { results = await searchPhoto(bytes, { category: req.body?.category || null, audience: req.body?.audience || 'all' }); }
     catch (error) {
       if (/Input buffer|pixel limit|unsupported image|corrupt|Invalid image/i.test(error.message)) throw httpError(400, 'Не удалось прочитать фото. Выбери другое изображение.');
       throw error;

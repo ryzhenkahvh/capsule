@@ -175,3 +175,7 @@
 .marketplace-search input { width: 100%; padding: 10px 12px; border: 1px solid #d8c9c7; border-radius: 8px; background: white; }
 .marketplace-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .marketplace-actions .button { text-decoration: none; }
+
+.fit-details { border: 1px solid #e4d4d1; border-radius: 12px; padding: 14px; margin-top: 14px; }
+.fit-details summary { cursor: pointer; font-weight: 600; color: #6e2427; }
+.fit-details .upload-fit-intro { margin-top: 12px; }

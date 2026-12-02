@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { embedImage, dot, MODEL_ID, EMBED_DIM } from './clip.js';
 import { CATEGORY_BY_KEY } from './taxonomy.js';
+import { AUDIENCES, matchesSearchFilters } from '../../search-filters.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = process.env.CATALOG_DIR || path.join(root, 'data');
@@ -20,14 +21,15 @@ export function getCatalog() {
 }
 
 // Limit decoded pixels and normalise the image, including EXIF orientation, before inference.
-export async function searchPhoto(bytes, { limit = 24, category = null } = {}) {
-  if (category && !CATEGORY_BY_KEY[category]) { const error = new Error('Неизвестная категория.'); error.status = 400; throw error; }
+export async function searchPhoto(bytes, { limit = 24, category = null, audience = 'all' } = {}) {
+  if (category && category !== 'hoodie' && !CATEGORY_BY_KEY[category]) { const error = new Error('Неизвестная категория.'); error.status = 400; throw error; }
+  if (!AUDIENCES.has(audience)) { const error = new Error('Неизвестный раздел.'); error.status = 400; throw error; }
   const catalog = await getCatalog();
   const normalized = await sharp(bytes, { limitInputPixels: 40_000_000, failOn: 'error' }).rotate().resize(768, 768, { fit: 'inside', withoutEnlargement: true }).jpeg().toBuffer();
   const query = await embedImage(normalized, 'image/jpeg');
   const scored = [];
   catalog.items.forEach((item, i) => {
-    if (!category || item.category === category) scored.push({ item, similarity: dot(query, catalog.vectors.subarray(i * catalog.dim, (i + 1) * catalog.dim)) });
+    if (matchesSearchFilters(item, category, audience)) scored.push({ item, similarity: dot(query, catalog.vectors.subarray(i * catalog.dim, (i + 1) * catalog.dim)) });
   });
   scored.sort((a, b) => b.similarity - a.similarity);
   return scored.slice(0, limit).map(({ item, similarity }) => ({ ...item, similarity: Number(similarity.toFixed(4)) }));

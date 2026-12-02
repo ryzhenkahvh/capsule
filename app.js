@@ -95,7 +95,7 @@ function currencyPrice(value, currency) {
   try { return new Intl.NumberFormat('ru-BY', { style: 'currency', currency, ...(currency === 'BYN' ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}) }).format(value); }
   catch { return `${currency === 'BYN' ? Math.round(value) : value.toFixed(2)} ${currency}`; }
 }
-const marketplaceTerms = { dress: 'платье', top: 'блузка топ', sweater: 'свитер', outerwear: 'куртка', trousers: 'брюки', shorts: 'шорты', skirt: 'юбка', jumpsuit: 'комбинезон', swimwear: 'купальник', loungewear: 'домашняя одежда', sportswear: 'спортивная одежда', shoes: 'обувь', bag: 'сумка', jewelry: 'украшения', hat: 'головной убор', accessory: 'аксессуары' };
+const marketplaceTerms = { hoodie: 'худи', dress: 'платье', top: 'блузка топ', sweater: 'свитер', outerwear: 'куртка', trousers: 'брюки', shorts: 'шорты', skirt: 'юбка', jumpsuit: 'комбинезон', swimwear: 'купальник', loungewear: 'домашняя одежда', sportswear: 'спортивная одежда', shoes: 'обувь', bag: 'сумка', jewelry: 'украшения', hat: 'головной убор', accessory: 'аксессуары' };
 function updateMarketplaceLinks() {
   const query = $('#marketplace-query').value.trim().slice(0, 100) || 'одежда';
   const wb = new URL('https://www.wildberries.by/catalog/0/search.aspx'); wb.searchParams.set('search', query);
@@ -571,6 +571,7 @@ function clearUpload() {
 
 function resetUpload() {
   $('#search-category').value = '';
+  $('#search-audience').value = '';
   clearTimeout(searchTimer);
   searchBusy = false;
   clearUpload();
@@ -590,6 +591,7 @@ function chooseSample(id) {
   clearUpload();
   selectedSample = product.id;
   $('#search-category').value = ({ sweater: 'sweater', dress: 'dress', blouse: 'top' })[id] || '';
+  $('#search-audience').value = 'women';
   selectedPhoto = { url: asset(product.image), name: product.name, sample: true };
   $('#preview-image').src = selectedPhoto.url;
   $('#preview-filename').textContent = `Пример: ${product.name}`;
@@ -643,10 +645,26 @@ function acceptPhoto(file) {
   testImage.src = url;
 }
 
+async function ensureSearchPhotoUploaded() {
+  if (selectedPhoto?.photoId) return selectedPhoto.photoId;
+  const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
+  if (selectedPhoto) selectedPhoto.photoId = uploaded.id;
+  document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
+  return uploaded.id;
+}
+
 async function startSearch() {
   if (!selectedPhoto || searchBusy) return;
   const error = $('#upload-error');
   error.hidden = true;
+  const category = $('#search-category').value;
+  const audience = $('#search-audience').value;
+  if (!category || !audience) {
+    error.textContent = 'Выбери категорию вещи и раздел: мужская, женская одежда или все товары.';
+    error.hidden = false;
+    (!category ? $('#search-category') : $('#search-audience')).focus();
+    return;
+  }
   if (!selectedPhoto.sample && !user) {
     showToast('Войди в аккаунт, чтобы искать по своему фото. Фото сохранится только в нём.');
     openAuth('register');
@@ -662,18 +680,14 @@ async function startSearch() {
     const capabilities = await api('GET', '/api/search-capabilities');
     if (capabilities.mode === 'browser') {
       $('#search-photo span').textContent = 'Загружаем модель и ищем…';
-      if (!lastSearch.sample) {
-        const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
-        document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
-      }
+      if (!lastSearch.sample) await ensureSearchPhotoUploaded();
       const { searchInBrowser } = await import('./browser-search.js');
-      results = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, $('#search-category').value);
+      results = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, category, audience);
     } else if (capabilities.mode === 'server' && lastSearch.sample) {
-      results = (await api('POST', '/api/search', { sampleId: selectedSample, category: $('#search-category').value })).results;
+      results = (await api('POST', '/api/search', { sampleId: selectedSample, category, audience })).results;
     } else if (capabilities.mode === 'server') {
-      const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
-      results = (await api('POST', '/api/search', { photoId: uploaded.id, category: $('#search-category').value })).results;
-      document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
+      const photoId = await ensureSearchPhotoUploaded();
+      results = (await api('POST', '/api/search', { photoId, category, audience })).results;
     } else { throw new Error('Поиск временно недоступен.'); }
   } catch (failure) {
     searchBusy = false;
@@ -698,10 +712,9 @@ async function startSearch() {
   $('#upload-dialog').setAttribute('aria-labelledby', 'results-title');
   $('#result-source-image').src = lastSearch.url;
   $('#search-result-heading').textContent = lastSearch.sample ? `Вдохновились: ${products[selectedSample]?.short || 'пример'}` : 'Похожие вещи по твоему фото';
-  $('#search-result-description').textContent = 'Ищем визуально похожие вещи в каталоге Livostyle. Это не обязательно точные совпадения.';
+  $('#search-result-description').textContent = audience === 'men' ? 'Ищем только товары с мужской или унисекс маркировкой в каталоге Livostyle. Мужской ассортимент ограничен.' : 'Ищем похожие вещи в каталоге Livostyle по выбранной категории.';
   $('#result-count').textContent = `Найдено: ${results.length}`;
-  const category = $('#search-category').value || results[0]?.category;
-  $('#marketplace-query').value = marketplaceTerms[category] || 'одежда';
+  $('#marketplace-query').value = `${marketplaceTerms[category] || 'одежда'}${audience === 'men' ? ' для мужчин' : audience === 'women' ? ' для женщин' : ''}`;
   updateMarketplaceLinks();
   $('#rate-note').textContent = exchange ? `Цены в BYN по курсу НБ РБ на ${exchange.date}${exchange.stale ? ' (сохранённый курс)' : ''}. Итоговая сумма может отличаться.` : 'Курс НБ РБ недоступен: показываем цены в исходной валюте.';
   renderSearchResults();
@@ -725,7 +738,7 @@ function realProductCard(product) {
 function renderSearchResults() {
   const resultProducts = [...currentResults];
   if ($('#result-sort').value === 'price') resultProducts.sort((a, b) => (bynPrice(a) ?? Infinity) - (bynPrice(b) ?? Infinity));
-  $('#search-results').innerHTML = resultProducts.map(realProductCard).join('') || '<p>Похожих вещей пока не найдено.</p>';
+  $('#search-results').innerHTML = resultProducts.map(realProductCard).join('') || '<p>В каталоге нет товаров для выбранной категории и раздела. Попробуй поискать на Wildberries или Ozon выше.</p>';
   syncFavorites();
 }
 
@@ -866,6 +879,7 @@ $('#remove-photo').addEventListener('click', clearUpload);
 $('#search-photo').addEventListener('click', startSearch);
 $('#new-search').addEventListener('click', () => { resetUpload(); $('#choose-photo').focus(); });
 $('#result-sort').addEventListener('change', renderSearchResults);
+$('#refine-search').addEventListener('click', () => { $('#upload-results').hidden = true; $('#upload-start').hidden = false; $('#upload-dialog').setAttribute('aria-labelledby', 'upload-title'); $('#search-category').focus(); });
 $('#marketplace-query').addEventListener('input', updateMarketplaceLinks);
 const dropZone = $('#drop-zone');
 ['dragenter', 'dragover'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); if (!searchBusy) dropZone.classList.add('drag-over'); }));

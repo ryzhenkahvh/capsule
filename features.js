@@ -100,15 +100,9 @@ function fitControlsHTML() {
 
 // Model preview and render button, shown only inside the photo-search dialog.
 function fitPreviewHTML() {
-  return `
-  <div class="tryon-figure fit-preview">
-    <div class="tryon-card">
-      <img src="/assets/fit-model.webp" alt="Модель в примерке" id="tryon-img" width="900" height="491">
-      <div class="tryon-params"><strong>Параметры модели</strong><small class="fit-caption"></small></div>
-    </div>
-  </div>
-  <button type="button" class="button button-wine tryon-render" id="tryon-render">Сгенерировать на моей фигуре</button>
-  <p class="tryon-note" id="tryon-note"></p>`;
+  return `<p class="tryon-note">Параметры можно сохранить в аккаунте. Автоматический подбор по фигуре и виртуальная примерка пока не подключены.</p>
+  <button type="button" class="button button-wine tryon-render" id="tryon-render">Сохранить параметры</button>
+  <p class="tryon-note" id="tryon-note" role="status"></p>`;
 }
 
 function tryonHTML() {
@@ -226,11 +220,18 @@ function scheduleFitSave() {
   if (!fitLoggedIn) return;
   clearTimeout(fitSaveTimer);
   fitSaveTimer = setTimeout(() => {
-    fetch('/api/fit/profile', {
+    saveFitProfile().catch(error => setFitStatus(error.message || 'Не удалось сохранить параметры.', 'warn'));
+  }, 600);
+}
+
+async function saveFitProfile() {
+    const response = await fetch('/api/fit/profile', {
       method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ height: fit.height, bust: fit.bust, waist: fit.waist, hips: fit.hips, bodyType: fit.bodyType, size: fit.size, skin: ['light', 'fair', 'tan', 'brown', 'dark'][fit.skin], hair: fit.hair, colorType: ['spring', 'summer', 'autumn', 'autumn', 'winter'][fit.skin] }),
-    }).catch(() => {});
-  }, 600);
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Не удалось сохранить параметры.');
+    return data;
 }
 
 async function loadFitProfile() {
@@ -250,16 +251,16 @@ async function loadFitProfile() {
 
 async function renderFit() {
   const note = $('#tryon-note');
-  note.textContent = 'Готовлю примерку…';
-  if (!fitLoggedIn) { note.textContent = 'Войди в аккаунт, чтобы сохранить параметры и сгенерировать примерку.'; return; }
-  scheduleFitSave();
+  if (!note) return;
+  if (!fitLoggedIn) { note.textContent = 'Войди в аккаунт, чтобы сохранить параметры.'; return; }
+  clearTimeout(fitSaveTimer);
+  note.textContent = 'Сохраняем параметры…';
   try {
-    const r = await fetch('/api/fit/render', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { note.textContent = d.error || 'Не получилось построить примерку. Попробуй позже.'; return; }
-    note.textContent = d.mode === 'demo' ? 'Показан предпросмотр по твоим параметрам. Полная генерация по фото появится позже.' : 'Примерка готова.';
-    if (d.image) $('#tryon-img').src = d.image;
-  } catch (_) { note.textContent = 'Нет связи с сервером. Попробуй позже.'; }
+    await saveFitProfile();
+    note.textContent = 'Параметры сохранены. Подбор по фигуре и виртуальная примерка пока не подключены.';
+  } catch (error) {
+    note.textContent = error.message || 'Нет связи с сервером. Попробуй позже.';
+  }
 }
 
 const IN_MAP = { h: 'height', b: 'bust', t: 'waist', hp: 'hips' };
@@ -316,7 +317,8 @@ async function runFitAnalysis(url) {
     if (runId === fitAiRunId) setFitStatus('Не удалось запустить распознавание. Проверь интернет и попробуй ещё раз.', 'warn');
   }
 }
-document.addEventListener('capsule:photo', e => { if (!e.detail.sample) runFitAnalysis(e.detail.url); });
+// Do not start body-analysis models automatically when a search photo is uploaded.
+// Their estimated measurements and virtual try-on are not integrated into search.
 document.addEventListener('capsule:photo-saved', e => {
   if (e.detail.id && !state.photos.includes(e.detail.id)) { state.photos.push(e.detail.id); save(); }
 });
@@ -343,7 +345,7 @@ function init() {
   if (!host) return;
   host.innerHTML = '';
   const uploadFit = document.getElementById('upload-fit');
-  if (uploadFit) uploadFit.innerHTML = '<p class="upload-fit-intro">Расскажи о себе — и мы подберём вещи под твою фигуру и цвет.</p>' + fitControlsHTML() + fitPreviewHTML();
+  if (uploadFit) uploadFit.innerHTML = '<details class="fit-details"><summary>Параметры фигуры (необязательно)</summary><p class="upload-fit-intro">Введи параметры вручную. Они сохраняются в аккаунте, но пока не влияют на поиск.</p>' + fitControlsHTML() + fitPreviewHTML() + '</details>';
   syncSelectors(); renderTryon();
   const checkSession = () => fetch('/api/me', { credentials: 'same-origin' })
     .then(r => (r.ok ? r.json() : null))

@@ -91,6 +91,9 @@ step('sample search works without account', async () => {
   assert.notDeepEqual(different.json.results.map(x => x.id), r.json.results.map(x => x.id));
   const dresses = await api('POST', '/api/search', { body: { sampleId: 'dress', category: 'dress' } });
   assert.ok(dresses.json.results.length > 0 && dresses.json.results.every(x => x.category === 'dress'));
+  const hoodies = await api('POST', '/api/search', { body: { sampleId: 'sweater', category: 'hoodie', audience: 'men' } });
+  assert.ok(hoodies.json.results.every(x => /hoodie|hooded (sweatshirt|pullover|sweater)/i.test(x.title + ' ' + x.type) && /men|male|unisex/i.test(x.title + ' ' + x.type + ' ' + (x.tags || []).join(' '))));
+  await api('POST', '/api/search', { body: { sampleId: 'dress', audience: 'invalid' }, expect: 400 });
   await api('POST', '/api/search', { body: { sampleId: 'dress', category: 'invalid' }, expect: 400 });
   await api('POST', '/api/search', { body: { sampleId: '../etc/passwd' }, expect: 400 });
   await api('POST', '/api/search', { body: { photoId }, expect: 401 });

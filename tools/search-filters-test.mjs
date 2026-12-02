@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { matchesSearchFilters } from '../search-filters.js';
+const womanHoodie = { title: 'Womens Hooded Sweatshirt', type: 'Sweatshirt', category: 'sweater', tags: [] };
+const manHoodie = { title: "Men's Hoodie", type: 'Hoodie', category: 'sweater', tags: [] };
+const unisex = { title: 'Unisex Hoodie', type: 'Hoodie', category: 'sweater', tags: [] };
+const manPants = { title: "Men's Cargo Pants", category: 'trousers', tags: [] };
+assert.equal(matchesSearchFilters(womanHoodie, 'hoodie', 'women'), true);
+assert.equal(matchesSearchFilters(womanHoodie, 'hoodie', 'men'), false);
+assert.equal(matchesSearchFilters(manHoodie, 'hoodie', 'men'), true);
+assert.equal(matchesSearchFilters(manHoodie, 'hoodie', 'women'), false);
+assert.equal(matchesSearchFilters(unisex, 'hoodie', 'men'), true);
+assert.equal(matchesSearchFilters(unisex, 'hoodie', 'women'), true);
+assert.equal(matchesSearchFilters(manPants, 'hoodie', 'men'), false);
+assert.equal(matchesSearchFilters(manPants, 'trousers', 'men'), true);
+console.log('PASS: category, hoodie, audience and unisex filters');

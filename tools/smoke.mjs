@@ -21,6 +21,18 @@ try {
   await page.locator('.hero-buttons [data-action="upload"]').click();
   await page.locator('#photo-input').setInputFiles({ name: 'sweater.webp', mimeType: 'image/webp', buffer: fs.readFileSync(new URL('../assets/sweater.webp', import.meta.url)) });
   await page.locator('#upload-preview').waitFor({ state: 'visible' });
+  const capabilities = await (await page.request.get(`${base}/api/search-capabilities`)).json();
+  if (capabilities.mode === 'browser') {
+    await page.locator('.fit-details summary').click();
+    await page.locator('[data-in="h"]').fill('180');
+    await page.locator('#tryon-render').click();
+    await page.waitForFunction(() => document.querySelector('#tryon-note')?.textContent.includes('Параметры сохранены'));
+    const savedProfile = await (await page.request.get(`${base}/api/fit/profile`)).json();
+    assert.equal(savedProfile.profile.height, 180);
+    await page.locator('.fit-details summary').click();
+  }
+  await page.locator('#search-category').selectOption('sweater');
+  await page.locator('#search-audience').selectOption('women');
   await page.locator('#search-photo').click();
   await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 180000 });
   assert.ok(await page.locator('#search-results .result-card').count() > 1);
@@ -43,6 +55,14 @@ try {
   assert.equal(ozonUrl.searchParams.get('text'), 'чёрное платье');
   assert.match(await page.locator('#search-results .result-image').first().getAttribute('href'), /^https:\/\//);
   const firstTitle = await page.locator('#search-results h3').first().innerText();
+  await page.locator('#refine-search').click();
+  await page.locator('#search-category').selectOption('hoodie');
+  await page.locator('#search-audience').selectOption('men');
+  await page.locator('#search-photo').click();
+  await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 120000 });
+  assert.equal(await page.locator('#marketplace-query').inputValue(), 'худи для мужчин');
+  assert.equal(await page.locator('#search-results .result-card').count(), 0);
+  assert.match(await page.locator('#search-results').innerText(), /нет товаров/);
   await page.locator('#new-search').click();
   await page.locator('[data-sample="dress"]').first().click();
   await page.locator('#search-photo').click();
@@ -59,6 +79,12 @@ try {
   assert.ok((await response.json()).ids.includes(id));
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('.saved-count')?.textContent === '1');
+  if (capabilities.mode === 'browser') {
+    await page.locator('.hero-buttons [data-action="upload"]').click();
+    await page.locator('.fit-details summary').click();
+    await page.waitForFunction(() => document.querySelector('[data-in="h"]')?.value === '180');
+    await page.keyboard.press('Escape');
+  }
   await page.locator('.saved-header').click();
   assert.equal(await page.locator(`#gallery [data-action="favorite"][data-id="${id}"]`).count(), 1);
   assert.equal(errors.length, 0, errors.join('\n'));
