@@ -73,6 +73,7 @@ const galleryItems = socialFeed;
 
 // Session and saved items live on the server (see server/index.js). Filled by loadSession().
 const saved = new Set();
+const catalogItems = new Map();
 let user = null;
 let activeFilter = 'all';
 let activeAudience = 'all';
@@ -111,6 +112,7 @@ async function loadSaved() {
     const data = await api('GET', '/api/saved');
     saved.clear();
     data.ids.forEach(id => saved.add(id));
+    (data.items || []).forEach(item => catalogItems.set(item.id, item));
   } catch { /* Keep the current set; the next action will sync again. */ }
 }
 
@@ -214,7 +216,7 @@ function syncFavorites() {
 }
 
 async function toggleFavorite(id) {
-  if (!products[id] && !looks[id] && !moods[id]) return;
+  if (!products[id] && !looks[id] && !moods[id] && !catalogItems.has(id) && !saved.has(id)) return;
   if (!user) {
     showToast('Войди в аккаунт, чтобы сохранять находки');
     openAuth('register');
@@ -242,6 +244,15 @@ function favoriteButton(id, extra = '') {
 function renderGallery() {
   const gallery = $('#gallery');
   if (!gallery) return;
+  if (activeFilter === 'saved') {
+    const actual = [...saved].map(id => catalogItems.get(id)).filter(Boolean);
+    const social = galleryItems.filter(item => saved.has(item.id));
+    const unavailable = [...saved].filter(id => !catalogItems.has(id) && !products[id] && !looks[id] && !moods[id]);
+    const missing = unavailable.map(id => `<article class="result-card"><div class="result-info"><h3>Товар больше не доступен в каталоге</h3><div class="result-bottom"><button class="text-link" data-action="favorite" data-id="${escapeHTML(id)}">Удалить из сохранённого</button></div></div></article>`).join('');
+    gallery.innerHTML = actual.map(realProductCard).join('') + missing + social.map(item => `<article class="social-card"><div class="social-media"><button class="social-photo r34" data-action="mood" data-id="${escapeHTML(item.id)}"><img src="${asset(item.id)}" alt="${escapeHTML(item.username)}"></button><button class="social-save" data-action="favorite" data-id="${escapeHTML(item.id)}">Убрать</button></div><div class="social-footer">${escapeHTML(item.username)}</div></article>`).join('') || '<p>Здесь появятся сохранённые находки.</p>';
+    const count = $('#gallery-count'); if (count) count.textContent = `${actual.length + social.length + unavailable.length} находок`;
+    syncFavorites(); return;
+  }
   gallery.innerHTML = galleryItems.map((item, index) => {
     const isSaved = saved.has(item.id);
     const badge = item.verified ? icon('verified', 'social-badge') : icon('person', 'social-badge');
@@ -499,7 +510,7 @@ function openInfo(type) {
     content = `<p>В концепции CAPSULE вещи можно искать по фото и сравнивать между маркетплейсами и брендами. На витрине показаны примеры названий из презентации.</p><h3>Что планируется</h3><ul><li>Подключение каталогов маркетплейсов и локальных брендов.</li><li>Единая карточка товара с ценой, составом, размерами и отзывами.</li><li>Переход в магазин для покупки.</li></ul><p>Сейчас это демонстрация интерфейса: партнёрские подключения и актуальные каталоги не активны.</p><button class="button button-wine" data-action="compare" data-id="sweater">Посмотреть пример сравнения ${icon('arrow')}</button>`;
   } else if (type === 'faq') {
     title = 'Вопросы и ответы';
-    content = `<div class="info-list"><div><strong>Это настоящий поиск по фото?</strong><p>Пока нет. Фото сохраняется в аккаунте, а результаты — заранее подготовленный пример.</p></div><div><strong>Цены актуальные?</strong><p>Нет. Все цены и предложения иллюстративные, чтобы показать интерфейс сравнения.</p></div><div><strong>Можно сохранять образы?</strong><p>Да. Находки хранятся в твоём аккаунте на сервере CAPSULE, поэтому доступны после входа с любого устройства.</p></div><div><strong>Есть мужские образы?</strong><p>Да. В ленте есть фильтр «Для него», а в капсулах — мужские и парные образы.</p></div></div>`;
+    content = `<div class="info-list"><div><strong>Это настоящий поиск по фото?</strong><p>Да. По фото ищем визуально похожие товары в каталоге Livostyle. Совпадения могут быть неточными.</p></div><div><strong>Цены актуальные?</strong><p>Цены в результатах поиска взяты из каталога в долларах США и могут устареть. Проверяй цену и доставку на сайте магазина.</p></div><div><strong>Можно сохранять образы?</strong><p>Да. Находки хранятся в твоём аккаунте на сервере CAPSULE, поэтому доступны после входа с любого устройства.</p></div><div><strong>Есть мужские образы?</strong><p>Да. В ленте есть фильтр «Для него», а в капсулах — мужские и парные образы.</p></div></div>`;
   } else if (type === 'delivery' || type === 'returns') {
     title = 'Доставка и возврат';
     content = `<p>CAPSULE — витрина и помощник по выбору, а не магазин. В рабочей версии покупка, доставка и возврат будут оформляться на стороне магазина-партнёра.</p><button class="button button-outline" data-action="compare" data-id="sweater">Посмотреть пример товара ${icon('arrow')}</button>`;
@@ -540,6 +551,7 @@ function clearUpload() {
 }
 
 function resetUpload() {
+  $('#search-category').value = '';
   clearTimeout(searchTimer);
   searchBusy = false;
   clearUpload();
@@ -558,6 +570,7 @@ function chooseSample(id) {
   const product = products[id] || products.dress;
   clearUpload();
   selectedSample = product.id;
+  $('#search-category').value = ({ sweater: 'sweater', dress: 'dress', blouse: 'top' })[id] || '';
   selectedPhoto = { url: asset(product.image), name: product.name, sample: true };
   $('#preview-image').src = selectedPhoto.url;
   $('#preview-filename').textContent = `Пример: ${product.name}`;
@@ -628,10 +641,10 @@ async function startSearch() {
   let results;
   try {
     if (lastSearch.sample) {
-      results = (await api('POST', '/api/search', { sampleId: selectedSample })).results;
+      results = (await api('POST', '/api/search', { sampleId: selectedSample, category: $('#search-category').value })).results;
     } else {
       const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
-      results = (await api('POST', '/api/search', { photoId: uploaded.id })).results;
+      results = (await api('POST', '/api/search', { photoId: uploaded.id, category: $('#search-category').value })).results;
       document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
     }
   } catch (failure) {
@@ -648,23 +661,35 @@ async function startSearch() {
   $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
   if (!$('#upload-dialog').open) return;
   currentResults = results;
+  results.forEach(item => catalogItems.set(item.id, item));
   document.dispatchEvent(new CustomEvent('capsule:search', { detail: { count: results.length } }));
   $('#upload-start').hidden = true;
   $('#upload-results').hidden = false;
   $('#upload-results h2').id = 'results-title';
   $('#upload-dialog').setAttribute('aria-labelledby', 'results-title');
   $('#result-source-image').src = lastSearch.url;
-  $('#search-result-heading').textContent = lastSearch.sample ? `Вдохновились: ${products[selectedSample]?.short || 'твоим фото'}` : 'Твоё фото + наша демо-подборка';
-  $('#search-result-description').textContent = lastSearch.sample ? 'Показываем, как могла бы выглядеть выдача поиска.' : 'Фото сохранено в твоём аккаунте. Распознавание не подключено: ниже пример готовой подборки, а не совпадения с изображением.';
+  $('#search-result-heading').textContent = lastSearch.sample ? `Вдохновились: ${products[selectedSample]?.short || 'пример'}` : 'Похожие вещи по твоему фото';
+  $('#search-result-description').textContent = 'Ищем визуально похожие вещи в каталоге Livostyle. Это не обязательно точные совпадения.';
+  $('#result-count').textContent = `Найдено: ${results.length}`;
   renderSearchResults();
   $('#upload-dialog').scrollTop = 0;
   $('#new-search').focus({ preventScroll: true });
 }
 
+function safeHttps(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; }
+}
+function realProductCard(product) {
+  const image = safeHttps(product.image);
+  const link = safeHttps(product.url);
+  const title = escapeHTML(product.title || 'Вещь');
+  const price = Number.isFinite(product.price) ? new Intl.NumberFormat('ru-RU', { style: 'currency', currency: product.currency || 'USD' }).format(product.price) : 'Цена в магазине';
+  return `<article class="result-card"><a class="result-image" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть в магазине: ${title}"><img src="${escapeHTML(image)}" alt="${title}" loading="lazy"></a><div class="result-info"><h3>${title}</h3><strong>${escapeHTML(price)}</strong><small>${escapeHTML(product.store || 'Магазин')} · ${product.inStock ? 'наличие уточняйте в магазине' : 'наличие неизвестно'}</small><div class="result-bottom"><a class="text-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">В магазин ${icon('arrow')}</a>${favoriteButton(escapeHTML(product.id))}</div></div></article>`;
+}
 function renderSearchResults() {
-  const resultProducts = currentResults.map(id => products[id]).filter(Boolean);
-  if ($('#result-sort').value === 'price') resultProducts.sort((a, b) => a.price - b.price);
-  $('#search-results').innerHTML = resultProducts.map(product => `<article class="result-card"><button class="result-image ${product.contain ? 'contain' : ''}" data-action="product" data-id="${product.id}" aria-label="Подробнее: ${escapeHTML(product.name)}"><img src="${asset(product.image)}" alt="${escapeHTML(product.name)}"></button><div class="result-info"><h3>${escapeHTML(product.name)}</h3><strong>от ${money(product.price)}</strong><small>${compareProducts[product.id] ? 3 : 4} магазина · демо-цены</small><div class="result-bottom"><button class="text-link" data-action="product" data-id="${product.id}">Сравнить ${icon('arrow')}</button>${favoriteButton(product.id)}</div></div></article>`).join('');
+  const resultProducts = [...currentResults];
+  if ($('#result-sort').value === 'price') resultProducts.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  $('#search-results').innerHTML = resultProducts.map(realProductCard).join('') || '<p>Похожих вещей пока не найдено.</p>';
   syncFavorites();
 }
 

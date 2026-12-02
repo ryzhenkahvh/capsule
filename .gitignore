@@ -5,3 +5,7 @@ dist/
 deploy/
 assets/new/
 .DS_Store
+
+.cache/
+storage/
+.env

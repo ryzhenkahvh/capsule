@@ -8,7 +8,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
-import { SAVEABLE_IDS, SAMPLE_RESULTS, DEFAULT_RESULTS } from './catalog.js';
+import { SAVEABLE_IDS } from './catalog.js';
+import { getCatalog, searchPhoto } from './search/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -292,19 +293,23 @@ app.delete('/api/me', requireUser, async (req, res, next) => {
 app.get('/api/saved', requireUser, async (req, res, next) => {
   try {
     const rows = await db.many('SELECT item_id FROM saved_items WHERE user_id = ? ORDER BY created_at', [req.user.id]);
-    res.json({ ids: rows.map(r => r.item_id) });
+    const ids = rows.map(r => r.item_id);
+    let items = [];
+    try { const catalog = await getCatalog(); items = ids.map(id => catalog.byId.get(id)).filter(Boolean); } catch (error) { console.error('[catalog]', error.message); }
+    res.json({ ids, items });
   } catch (error) { next(error); }
 });
 
-function savedId(req) {
+async function savedId(req, deleting = false) {
   const id = String(req.params.id || '');
-  if (!SAVEABLE_IDS.has(id)) throw httpError(400, 'Такой находки нет в каталоге.');
+  if (deleting && id.length <= 64 && /^[A-Za-z0-9_-]+$/.test(id)) return id;
+  if (!SAVEABLE_IDS.has(id) && !(await getCatalog()).byId.has(id)) throw httpError(400, 'Такой находки нет в каталоге.');
   return id;
 }
 
 app.put('/api/saved/:id', requireUser, async (req, res, next) => {
   try {
-    const id = savedId(req);
+    const id = await savedId(req);
     await db.run('INSERT IGNORE INTO saved_items (user_id, item_id) VALUES (?, ?)', [req.user.id, id]);
     res.json({ ok: true });
   } catch (error) { next(error); }
@@ -312,7 +317,7 @@ app.put('/api/saved/:id', requireUser, async (req, res, next) => {
 
 app.delete('/api/saved/:id', requireUser, async (req, res, next) => {
   try {
-    const id = savedId(req);
+    const id = await savedId(req, true);
     await db.run('DELETE FROM saved_items WHERE user_id = ? AND item_id = ?', [req.user.id, id]);
     res.json({ ok: true });
   } catch (error) { next(error); }
@@ -366,19 +371,40 @@ app.delete('/api/photos/:id', requireUser, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-// Demo search: no image recognition. Returns a fixed, illustrative set of catalog ids.
+// Visual search: sample or a photo owned by the signed-in user. One inference at a time
+// protects a small hosting instance from running out of memory.
+const SAMPLE_PHOTOS = { sweater: 'sweater.webp', dress: 'dress.webp', blouse: 'blouse.webp' };
+let searchRunning = false;
 app.post('/api/search', async (req, res, next) => {
+  let locked = false;
   try {
+    throttle(`search:${req.ip}`, 60, 15 * 60 * 1000);
     const sample = req.body?.sampleId;
+    let file;
+    let photoId;
     if (sample !== undefined) {
-      if (!Object.hasOwn(SAMPLE_RESULTS, sample)) throw httpError(400, 'Неизвестный пример.');
-      return res.json({ mode: 'demo', results: SAMPLE_RESULTS[sample] });
+      if (!Object.hasOwn(SAMPLE_PHOTOS, sample)) throw httpError(400, 'Неизвестный пример.');
+      file = path.join(ROOT, 'assets', SAMPLE_PHOTOS[sample]);
+    } else {
+      const user = await currentUser(req);
+      if (!user) throw httpError(401, 'Войди в аккаунт, чтобы искать по своему фото.');
+      const photo = await ownPhoto({ params: { id: req.body?.photoId }, user });
+      photoId = photo.id;
+      file = path.join(UPLOAD_DIR, photo.file_name);
     }
-    const user = await currentUser(req);
-    if (!user) throw httpError(401, 'Войди в аккаунт, чтобы искать по своему фото.');
-    const photo = await ownPhoto({ params: { id: req.body?.photoId }, user });
-    res.json({ mode: 'demo', photoId: photo.id, results: DEFAULT_RESULTS });
+    if (searchRunning) throw httpError(429, 'Поиск занят. Попробуй ещё раз через несколько секунд.');
+    searchRunning = true; locked = true;
+    const bytes = await fs.readFile(file);
+    let results;
+    try { results = await searchPhoto(bytes, { category: req.body?.category || null }); }
+    catch (error) {
+      if (/Input buffer|pixel limit|unsupported image|corrupt|Invalid image/i.test(error.message)) throw httpError(400, 'Не удалось прочитать фото. Выбери другое изображение.');
+      throw error;
+    }
+    res.set('Cache-Control', 'private, no-store');
+    res.json({ mode: 'visual', photoId, results });
   } catch (error) { next(error); }
+  finally { if (locked) searchRunning = false; }
 });
 
 // Static site (built by Vite) with SPA-style fallback for the main page.

@@ -68,12 +68,31 @@ step('download own photo', async () => {
   assert.equal(r.res.headers.get('content-type'), 'image/webp');
   assert.equal(r.res.headers.get('cache-control'), 'private, no-store');
 });
-step('search by own photo', async () => { const r = await api('POST', '/api/search', { body: { photoId } }); assert.equal(r.json.mode, 'demo'); assert.ok(r.json.results.length === 3); });
+let ownResults;
+step('search by own photo', async () => {
+  const r = await api('POST', '/api/search', { body: { photoId } });
+  assert.equal(r.json.mode, 'visual'); assert.ok(r.json.results.length > 0);
+  assert.ok(r.json.results.every(x => x.id && x.url.startsWith('https://') && x.image.startsWith('https://') && Number.isFinite(x.similarity)));
+  assert.ok(r.json.results.every((x, i, arr) => !i || arr[i-1].similarity >= x.similarity));
+  ownResults = r.json.results;
+});
+step('save actual product and retrieve it', async () => {
+  const item = ownResults[0]; await api('PUT', '/api/saved/' + item.id);
+  const r = await api('GET', '/api/saved'); assert.ok(r.json.items.some(x => x.id === item.id));
+  await api('DELETE', '/api/saved/' + item.id);
+});
 step('search rejects foreign / missing photo', async () => { await api('POST', '/api/search', { body: { photoId: '00000000-0000-4000-8000-000000000000' }, expect: 404 }); });
 step('sample search works without account', async () => {
   const saved = cookie; cookie = '';
   const r = await api('POST', '/api/search', { body: { sampleId: 'sweater' } });
-  assert.deepEqual(r.json.results, ['sweater', 'belt', 'gray-trousers']);
+  assert.equal(r.json.mode, 'visual');
+  assert.equal(r.json.results[0].id, ownResults[0].id);
+  const different = await api('POST', '/api/search', { body: { sampleId: 'dress' } });
+  assert.notDeepEqual(different.json.results.map(x => x.id), r.json.results.map(x => x.id));
+  const dresses = await api('POST', '/api/search', { body: { sampleId: 'dress', category: 'dress' } });
+  assert.ok(dresses.json.results.length > 0 && dresses.json.results.every(x => x.category === 'dress'));
+  await api('POST', '/api/search', { body: { sampleId: 'dress', category: 'invalid' }, expect: 400 });
+  await api('POST', '/api/search', { body: { sampleId: '../etc/passwd' }, expect: 400 });
   await api('POST', '/api/search', { body: { photoId }, expect: 401 });
   cookie = saved;
 });
@@ -102,7 +121,7 @@ step('login with new password', async () => {
 });
 step('delete account needs password', async () => { await api('DELETE', '/api/me', { body: { password: 'bad' }, expect: 403 }); });
 step('delete account', async () => {
-  await api('DELETE', '/api/me', { body: { password: 'new-password-2' } });
+  await api('DELETE', '/api/me', { body: { password: LOG_FILE ? 'new-password-2' : password } });
   await api('GET', '/api/me');
   const r = await api('POST', '/api/auth/login', { body: { email, password: 'new-password-2' }, expect: 401 });
   assert.equal(r.status, 401);
