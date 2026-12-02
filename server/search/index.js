@@ -4,11 +4,21 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { embedImage, dot, MODEL_ID, EMBED_DIM } from './clip.js';
 import { CATEGORY_BY_KEY } from './taxonomy.js';
-import { AUDIENCES, matchesSearchFilters } from '../../search-filters.js';
+import { AUDIENCES, COLORS, matchesSearchFilters } from '../../search-filters.js';
+import { resolveFilters } from '../../search-hints.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = process.env.CATALOG_DIR || path.join(root, 'data');
 let catalogPromise;
+let hintPromise;
+async function getHints() {
+  hintPromise ??= fs.readFile(path.join(dir, 'search-hints.json'), 'utf8').then(json => {
+    const data = JSON.parse(json);
+    if (data.model !== MODEL_ID || data.dim !== EMBED_DIM) throw new Error('Hints and model mismatch.');
+    return data;
+  }).catch(error => { hintPromise = null; throw error; });
+  return hintPromise;
+}
 export function getCatalog() {
   catalogPromise ??= (async () => {
     const [json, bytes] = await Promise.all([fs.readFile(path.join(dir, 'catalog.json'), 'utf8'), fs.readFile(path.join(dir, 'catalog.vectors.bin'))]);
@@ -21,16 +31,18 @@ export function getCatalog() {
 }
 
 // Limit decoded pixels and normalise the image, including EXIF orientation, before inference.
-export async function searchPhoto(bytes, { limit = 24, category = null, audience = 'all' } = {}) {
+export async function searchPhoto(bytes, { limit = 24, category = null, audience = 'all', color = 'any' } = {}) {
   if (category && category !== 'hoodie' && !CATEGORY_BY_KEY[category]) { const error = new Error('Неизвестная категория.'); error.status = 400; throw error; }
   if (!AUDIENCES.has(audience)) { const error = new Error('Неизвестный раздел.'); error.status = 400; throw error; }
-  const catalog = await getCatalog();
+  if (!COLORS.has(color)) { const error = new Error('Неизвестный цвет.'); error.status = 400; throw error; }
+  const [catalog, hintsData] = await Promise.all([getCatalog(), getHints()]);
   const normalized = await sharp(bytes, { limitInputPixels: 40_000_000, failOn: 'error' }).rotate().resize(768, 768, { fit: 'inside', withoutEnlargement: true }).jpeg().toBuffer();
   const query = await embedImage(normalized, 'image/jpeg');
+  const decision = resolveFilters({ vector: query, category, audience, color, hintsData });
   const scored = [];
-  catalog.items.forEach((item, i) => {
-    if (matchesSearchFilters(item, category, audience)) scored.push({ item, similarity: dot(query, catalog.vectors.subarray(i * catalog.dim, (i + 1) * catalog.dim)) });
+  if (decision.audience) catalog.items.forEach((item, i) => {
+    if (matchesSearchFilters(item, category, decision.audience, decision.color)) scored.push({ item, similarity: dot(query, catalog.vectors.subarray(i * catalog.dim, (i + 1) * catalog.dim)) });
   });
   scored.sort((a, b) => b.similarity - a.similarity);
-  return scored.slice(0, limit).map(({ item, similarity }) => ({ ...item, similarity: Number(similarity.toFixed(4)) }));
+  return { results: scored.slice(0, limit).map(({ item, similarity }) => ({ ...item, similarity: Number(similarity.toFixed(4)) })), ...decision };
 }

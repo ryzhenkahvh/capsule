@@ -1,3 +1,4 @@
+import { COLOR_LABELS } from './search-hints.js';
 import './features.js';
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -84,6 +85,7 @@ let infoReturn = null;
 let selectedPhoto = null;
 let selectedFile = null;
 let currentResults = [];
+let lastDecision = null;
 let exchange = null;
 const ratesReady = api('GET', '/api/exchange-rates').then(data => { exchange = data.rates; }).catch(() => {});
 
@@ -96,6 +98,20 @@ function currencyPrice(value, currency) {
   catch { return `${currency === 'BYN' ? Math.round(value) : value.toFixed(2)} ${currency}`; }
 }
 const marketplaceTerms = { hoodie: 'худи', dress: 'платье', top: 'блузка топ', sweater: 'свитер', outerwear: 'куртка', trousers: 'брюки', shorts: 'шорты', skirt: 'юбка', jumpsuit: 'комбинезон', swimwear: 'купальник', loungewear: 'домашняя одежда', sportswear: 'спортивная одежда', shoes: 'обувь', bag: 'сумка', jewelry: 'украшения', hat: 'головной убор', accessory: 'аксессуары' };
+const colorGrammar = {
+  black: ['чёрный','чёрная','чёрное','чёрные'], white: ['белый','белая','белое','белые'],
+  gray: ['серый','серая','серое','серые'], brown: ['коричневый','коричневая','коричневое','коричневые'],
+  beige: ['бежевый','бежевая','бежевое','бежевые'], blue: ['синий','синяя','синее','синие'],
+  green: ['зелёный','зелёная','зелёное','зелёные'], red: ['красный','красная','красное','красные'],
+  pink: ['розовый','розовая','розовое','розовые'], purple: ['фиолетовый','фиолетовая','фиолетовое','фиолетовые'],
+  yellow: ['жёлтый','жёлтая','жёлтое','жёлтые'], orange: ['оранжевый','оранжевая','оранжевое','оранжевые'],
+};
+const categoryGrammar = { hoodie:2, dress:2, top:0, sweater:0, outerwear:1, trousers:3, shorts:3, skirt:1, jumpsuit:0, swimwear:0, loungewear:1, sportswear:1, shoes:1, bag:1, jewelry:3, hat:0, accessory:3 };
+function marketplaceQuery(category, audience, color) {
+  const adjective = colorGrammar[color]?.[categoryGrammar[category] ?? 0];
+  const term = marketplaceTerms[category] || 'одежда';
+  return `${adjective ? adjective + ' ' : ''}${term}${audience === 'men' ? ' для мужчин' : audience === 'women' ? ' для женщин' : ''}`;
+}
 function updateMarketplaceLinks() {
   const query = $('#marketplace-query').value.trim().slice(0, 100) || 'одежда';
   const wb = new URL('https://www.wildberries.by/catalog/0/search.aspx'); wb.searchParams.set('search', query);
@@ -571,7 +587,8 @@ function clearUpload() {
 
 function resetUpload() {
   $('#search-category').value = '';
-  $('#search-audience').value = '';
+  $('#search-audience').value = 'auto';
+  $('#search-color').value = 'auto';
   clearTimeout(searchTimer);
   searchBusy = false;
   clearUpload();
@@ -659,10 +676,11 @@ async function startSearch() {
   error.hidden = true;
   const category = $('#search-category').value;
   const audience = $('#search-audience').value;
-  if (!category || !audience) {
-    error.textContent = 'Выбери категорию вещи и раздел: мужская, женская одежда или все товары.';
+  const color = $('#search-color').value;
+  if (!category) {
+    error.textContent = 'Выбери, какую вещь ищем: например, худи или платье.';
     error.hidden = false;
-    (!category ? $('#search-category') : $('#search-audience')).focus();
+    $('#search-category').focus();
     return;
   }
   if (!selectedPhoto.sample && !user) {
@@ -675,19 +693,19 @@ async function startSearch() {
   const startedAt = Date.now();
   $('#search-photo').disabled = true;
   $('#search-photo').innerHTML = `<img class="loader-gif" src="${loaderGifUrl}" alt="" aria-hidden="true"><span>Собираем подборку…</span>`;
-  let results;
+  let searchResponse;
   try {
     const capabilities = await api('GET', '/api/search-capabilities');
     if (capabilities.mode === 'browser') {
       $('#search-photo span').textContent = 'Загружаем модель и ищем…';
-      if (!lastSearch.sample) await ensureSearchPhotoUploaded();
+      const photoKey = lastSearch.sample ? `sample:${selectedSample}` : await ensureSearchPhotoUploaded();
       const { searchInBrowser } = await import('./browser-search.js');
-      results = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, category, audience);
+      searchResponse = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, category, audience, color, photoKey);
     } else if (capabilities.mode === 'server' && lastSearch.sample) {
-      results = (await api('POST', '/api/search', { sampleId: selectedSample, category, audience })).results;
+      searchResponse = await api('POST', '/api/search', { sampleId: selectedSample, category, audience, color });
     } else if (capabilities.mode === 'server') {
       const photoId = await ensureSearchPhotoUploaded();
-      results = (await api('POST', '/api/search', { photoId, category, audience })).results;
+      searchResponse = await api('POST', '/api/search', { photoId, category, audience, color });
     } else { throw new Error('Поиск временно недоступен.'); }
   } catch (failure) {
     searchBusy = false;
@@ -703,6 +721,8 @@ async function startSearch() {
   $('#search-photo').disabled = false;
   $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
   if (!$('#upload-dialog').open) return;
+  const { results } = searchResponse;
+  lastDecision = searchResponse;
   currentResults = results;
   results.forEach(item => catalogItems.set(item.id, item));
   document.dispatchEvent(new CustomEvent('capsule:search', { detail: { count: results.length } }));
@@ -712,9 +732,14 @@ async function startSearch() {
   $('#upload-dialog').setAttribute('aria-labelledby', 'results-title');
   $('#result-source-image').src = lastSearch.url;
   $('#search-result-heading').textContent = lastSearch.sample ? `Вдохновились: ${products[selectedSample]?.short || 'пример'}` : 'Похожие вещи по твоему фото';
-  $('#search-result-description').textContent = audience === 'men' ? 'Ищем только товары с мужской или унисекс маркировкой в каталоге Livostyle. Мужской ассортимент ограничен.' : 'Ищем похожие вещи в каталоге Livostyle по выбранной категории.';
+  const resolvedAudience = searchResponse.audience;
+  const resolvedColor = searchResponse.color;
+  $('#search-result-description').textContent = resolvedAudience === 'men' ? 'Ищем мужские и унисекс вещи в каталоге Livostyle. Мужской ассортимент ограничен.' : 'Ищем похожие вещи в каталоге Livostyle по выбранной категории.';
+  const audienceText = resolvedAudience === 'men' ? 'мужской раздел' : resolvedAudience === 'women' ? 'женский раздел' : resolvedAudience === 'all' ? 'все разделы' : 'раздел не определён — выбери вручную';
+  const colorText = resolvedColor ? COLOR_LABELS[resolvedColor] : color === 'any' ? 'любой цвет' : 'цвет не определён';
+  $('#recognition-summary').textContent = `Раздел: ${audienceText}${audience === 'auto' && resolvedAudience ? ' (по фото)' : ''} · цвет: ${colorText}${color === 'auto' && resolvedColor ? ' (по фото)' : ''}. Можно исправить в параметрах.`;
   $('#result-count').textContent = `Найдено: ${results.length}`;
-  $('#marketplace-query').value = `${marketplaceTerms[category] || 'одежда'}${audience === 'men' ? ' для мужчин' : audience === 'women' ? ' для женщин' : ''}`;
+  $('#marketplace-query').value = marketplaceQuery(category, resolvedAudience, resolvedColor);
   updateMarketplaceLinks();
   $('#rate-note').textContent = exchange ? `Цены в BYN по курсу НБ РБ на ${exchange.date}${exchange.stale ? ' (сохранённый курс)' : ''}. Итоговая сумма может отличаться.` : 'Курс НБ РБ недоступен: показываем цены в исходной валюте.';
   renderSearchResults();
@@ -738,7 +763,7 @@ function realProductCard(product) {
 function renderSearchResults() {
   const resultProducts = [...currentResults];
   if ($('#result-sort').value === 'price') resultProducts.sort((a, b) => (bynPrice(a) ?? Infinity) - (bynPrice(b) ?? Infinity));
-  $('#search-results').innerHTML = resultProducts.map(realProductCard).join('') || '<p>В каталоге нет товаров для выбранной категории и раздела. Попробуй поискать на Wildberries или Ozon выше.</p>';
+  $('#search-results').innerHTML = resultProducts.map(realProductCard).join('') || (!lastDecision?.audience ? '<p>Не удалось уверенно определить раздел по фото. Нажми «Изменить параметры» и выбери его вручную.</p>' : '<p>В каталоге нет товаров для выбранной категории, раздела и цвета. Попробуй поискать на Wildberries или Ozon выше либо изменить параметры.</p>');
   syncFavorites();
 }
 

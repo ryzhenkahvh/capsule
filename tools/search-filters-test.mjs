@@ -12,4 +12,8 @@ assert.equal(matchesSearchFilters(unisex, 'hoodie', 'men'), true);
 assert.equal(matchesSearchFilters(unisex, 'hoodie', 'women'), true);
 assert.equal(matchesSearchFilters(manPants, 'hoodie', 'men'), false);
 assert.equal(matchesSearchFilters(manPants, 'trousers', 'men'), true);
+const darkHoodie = { ...manHoodie, colors: ['Black', 'Gray'] };
+assert.equal(matchesSearchFilters(darkHoodie, 'hoodie', 'men', 'black'), true);
+assert.equal(matchesSearchFilters(darkHoodie, 'hoodie', 'men', 'gray'), true);
+assert.equal(matchesSearchFilters(darkHoodie, 'hoodie', 'men', 'red'), false);
 console.log('PASS: category, hoodie, audience and unisex filters');

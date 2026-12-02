@@ -33,6 +33,7 @@ try {
   }
   await page.locator('#search-category').selectOption('sweater');
   await page.locator('#search-audience').selectOption('women');
+  await page.locator('#search-color').selectOption('any');
   await page.locator('#search-photo').click();
   await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 180000 });
   assert.ok(await page.locator('#search-results .result-card').count() > 1);
@@ -58,6 +59,7 @@ try {
   await page.locator('#refine-search').click();
   await page.locator('#search-category').selectOption('hoodie');
   await page.locator('#search-audience').selectOption('men');
+  await page.locator('#search-color').selectOption('any');
   await page.locator('#search-photo').click();
   await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 120000 });
   assert.equal(await page.locator('#marketplace-query').inputValue(), 'худи для мужчин');
@@ -65,6 +67,7 @@ try {
   assert.match(await page.locator('#search-results').innerText(), /нет товаров/);
   await page.locator('#new-search').click();
   await page.locator('[data-sample="dress"]').first().click();
+  await page.locator('#search-color').selectOption('any');
   await page.locator('#search-photo').click();
   await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 120000 });
   assert.ok(await page.locator('#search-results .result-card').count() > 1);

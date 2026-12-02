@@ -1,10 +1,12 @@
 import { matchesSearchFilters } from './search-filters.js';
+import { resolveFilters } from './search-hints.js';
 import asyncWasmUrl from './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url';
 import plainWasmUrl from './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 // PHP-compatible visual search: inference and ranking happen locally in the user's browser.
 // Only the model and the public catalog are downloaded; no photo is sent to the model host.
 let modelPromise;
 let catalogPromise;
+let cachedEmbedding = null;
 const MODEL = 'Xenova/clip-vit-base-patch32';
 async function modelParts() {
   modelPromise ??= (async () => {
@@ -27,40 +29,46 @@ async function modelParts() {
 }
 async function catalogData() {
   catalogPromise ??= (async () => {
-    const [meta, binary] = await Promise.all([fetch('/search-data/catalog.json'), fetch('/search-data/catalog.vectors.bin')]);
-    if (!meta.ok || !binary.ok) throw new Error('Каталог временно недоступен.');
-    const [catalog, bytes] = await Promise.all([meta.json(), binary.arrayBuffer()]);
+    const [meta, binary, hintResponse] = await Promise.all([fetch('/search-data/catalog.json'), fetch('/search-data/catalog.vectors.bin'), fetch('/search-data/search-hints.json')]);
+    if (!meta.ok || !binary.ok || !hintResponse.ok) throw new Error('Каталог временно недоступен.');
+    const [catalog, bytes, hintsData] = await Promise.all([meta.json(), binary.arrayBuffer(), hintResponse.json()]);
     if (catalog.model !== MODEL || catalog.dim !== 512 || catalog.count !== catalog.items?.length || bytes.byteLength !== catalog.count * 512 * 4) throw new Error('Каталог повреждён или требует обновления.');
-    return { catalog, vectors: new Float32Array(bytes) };
+    if (hintsData.model !== MODEL || hintsData.dim !== 512) throw new Error('Модель распознавания требует обновления.');
+    return { catalog, vectors: new Float32Array(bytes), hintsData };
   })().catch(error => { catalogPromise = null; throw error; });
   return catalogPromise;
 }
-async function searchInBrowser(photo, category = '', audience = 'all') {
-  const [{ processor, model, RawImage }, { catalog, vectors }] = await Promise.all([modelParts(), catalogData()]);
-  const source = typeof photo === 'string' ? await RawImage.read(photo) : await RawImage.fromBlob(photo);
-  const { image_embeds } = await model(await processor(source));
-  const query = image_embeds.data;
-  if (query.length !== 512) throw new Error('Не удалось распознать изображение.');
-  let squared = 0;
-  for (const n of query) squared += n * n;
-  const norm = Math.sqrt(squared);
-  if (!Number.isFinite(norm) || norm === 0) throw new Error('Не удалось распознать изображение.');
+async function searchInBrowser(photo, category, audience, color, cacheKey) {
+  const [{ processor, model, RawImage }, { catalog, vectors, hintsData }] = await Promise.all([modelParts(), catalogData()]);
+  let query = cachedEmbedding?.key === cacheKey ? cachedEmbedding.query : null;
+  if (!query) {
+    const source = typeof photo === 'string' ? await RawImage.read(photo) : await RawImage.fromBlob(photo);
+    const { image_embeds } = await model(await processor(source));
+    if (image_embeds.data.length !== 512) throw new Error('Не удалось распознать изображение.');
+    let squared = 0;
+    for (const n of image_embeds.data) squared += n * n;
+    const norm = Math.sqrt(squared);
+    if (!Number.isFinite(norm) || norm === 0) throw new Error('Не удалось распознать изображение.');
+    query = Float32Array.from(image_embeds.data, n => n / norm);
+    cachedEmbedding = { key: cacheKey, query };
+  }
+  const decision = resolveFilters({ vector: query, category, audience, color, hintsData });
   const scores = [];
-  catalog.items.forEach((item, index) => {
-    if (!matchesSearchFilters(item, category, audience)) return;
+  if (decision.audience) catalog.items.forEach((item, index) => {
+    if (!matchesSearchFilters(item, category, decision.audience, decision.color)) return;
     let similarity = 0, offset = index * 512;
-    for (let k = 0; k < 512; k++) similarity += query[k] / norm * vectors[offset + k];
+    for (let k = 0; k < 512; k++) similarity += query[k] * vectors[offset + k];
     scores.push({ ...item, similarity: Math.round(similarity * 10000) / 10000 });
   });
   scores.sort((a, b) => b.similarity - a.similarity);
-  return scores.slice(0, 24);
+  return { results: scores.slice(0, 24), ...decision };
 }
 
 self.onmessage = async event => {
-  const { id, photo, category, audience } = event.data;
+  const { id, photo, category, audience, color, cacheKey } = event.data;
   try {
-    const results = await searchInBrowser(photo, category, audience);
-    self.postMessage({ id, results });
+    const result = await searchInBrowser(photo, category, audience, color, cacheKey);
+    self.postMessage({ id, result });
   } catch (error) {
     self.postMessage({ id, error: error?.message || 'Не удалось выполнить поиск.' });
   }

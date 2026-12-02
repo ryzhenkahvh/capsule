@@ -94,6 +94,10 @@ step('sample search works without account', async () => {
   const hoodies = await api('POST', '/api/search', { body: { sampleId: 'sweater', category: 'hoodie', audience: 'men' } });
   assert.ok(hoodies.json.results.every(x => /hoodie|hooded (sweatshirt|pullover|sweater)/i.test(x.title + ' ' + x.type) && /men|male|unisex/i.test(x.title + ' ' + x.type + ' ' + (x.tags || []).join(' '))));
   await api('POST', '/api/search', { body: { sampleId: 'dress', audience: 'invalid' }, expect: 400 });
+  const auto = await api('POST', '/api/search', { body: { sampleId: 'sweater', category: 'sweater', audience: 'auto', color: 'auto' } });
+  assert.ok([null, 'men', 'women'].includes(auto.json.audience));
+  assert.ok(auto.json.hints && Object.hasOwn(auto.json.hints, 'color'));
+  await api('POST', '/api/search', { body: { sampleId: 'dress', color: 'invalid' }, expect: 400 });
   await api('POST', '/api/search', { body: { sampleId: 'dress', category: 'invalid' }, expect: 400 });
   await api('POST', '/api/search', { body: { sampleId: '../etc/passwd' }, expect: 400 });
   await api('POST', '/api/search', { body: { photoId }, expect: 401 });

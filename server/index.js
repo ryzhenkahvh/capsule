@@ -402,14 +402,14 @@ app.post('/api/search', async (req, res, next) => {
     if (searchRunning) throw httpError(429, 'Поиск занят. Попробуй ещё раз через несколько секунд.');
     searchRunning = true; locked = true;
     const bytes = await fs.readFile(file);
-    let results;
-    try { results = await searchPhoto(bytes, { category: req.body?.category || null, audience: req.body?.audience || 'all' }); }
+    let searchResult;
+    try { searchResult = await searchPhoto(bytes, { category: req.body?.category || null, audience: req.body?.audience || 'all', color: req.body?.color || 'any' }); }
     catch (error) {
       if (/Input buffer|pixel limit|unsupported image|corrupt|Invalid image/i.test(error.message)) throw httpError(400, 'Не удалось прочитать фото. Выбери другое изображение.');
       throw error;
     }
     res.set('Cache-Control', 'private, no-store');
-    res.json({ mode: 'visual', photoId, results });
+    res.json({ mode: 'visual', photoId, ...searchResult });
   } catch (error) { next(error); }
   finally { if (locked) searchRunning = false; }
 });

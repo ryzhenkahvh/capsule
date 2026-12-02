@@ -179,3 +179,6 @@
 .fit-details { border: 1px solid #e4d4d1; border-radius: 12px; padding: 14px; margin-top: 14px; }
 .fit-details summary { cursor: pointer; font-weight: 600; color: #6e2427; }
 .fit-details .upload-fit-intro { margin-top: 12px; }
+
+.search-hint { margin: 8px 0; color: #76585a; font-size: .82rem; line-height: 1.4; }
+#recognition-summary { font-size: .87rem; line-height: 1.5; }
