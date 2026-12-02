@@ -809,7 +809,7 @@ function supportChat(array $b): never
 // The browser computes visual results locally; the old demo endpoint must not fake a result.
 function search(array $b): never
 {
-    fail(503, 'Обновите страницу, чтобы запустить поиск в браузере.');
+    fail(503, 'На сайте открыта устаревшая версия интерфейса. Закройте вкладку и откройте сайт заново. Если не поможет, владельцу сайта нужно обновить index.html и assets из свежего архива.');
 }
 
 // ---------- fit (virtual try-on profile) ----------

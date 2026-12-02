@@ -5,18 +5,31 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const icon = (name, extra = '') => `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = value => `${value.toFixed(2).replace('.', ',')} BYN`;
-const api = async (method, path, body) => {
-  const init = { method, credentials: 'same-origin', headers: {} };
+const api = async (method, path, body, options = {}) => {
+  const init = { method, credentials: 'same-origin', headers: {}, signal: options.signal };
   if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
-  return request(path, init);
+  return request(path, init, options.timeout);
 };
-const apiRaw = (method, path, file) => request(path, { method, credentials: 'same-origin', headers: { 'Content-Type': file.type }, body: file });
-async function request(path, init) {
-  let res;
-  try { res = await fetch(path, init); } catch { throw new Error('Нет связи с сервером. Попробуй позже.'); }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || 'Что-то пошло не так. Попробуй позже.');
-  return data;
+const apiRaw = (method, path, file, signal) => request(path, { method, credentials: 'same-origin', headers: { 'Content-Type': file.type }, body: file, signal }, 90000);
+async function request(path, init, timeout = 30000) {
+  const controller = new AbortController();
+  const caller = init.signal;
+  const cancel = () => controller.abort();
+  if (caller?.aborted) throw new DOMException('Поиск отменён.', 'AbortError');
+  caller?.addEventListener('abort', cancel, { once:true });
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeout);
+  try {
+    const res = await fetch(path, { ...init, signal:controller.signal });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Что-то пошло не так. Попробуй позже.');
+    return data;
+  } catch (error) {
+    if (caller?.aborted) throw new DOMException('Поиск отменён.', 'AbortError');
+    if (timedOut) throw new Error('Сервер не ответил вовремя. Проверь соединение и попробуй снова.');
+    if (error instanceof TypeError) throw new Error('Нет связи с сервером. Попробуй позже.');
+    throw error;
+  } finally { clearTimeout(timer); caller?.removeEventListener('abort',cancel); }
 }
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 const assetUrls = import.meta.glob('/assets/*.webp', { eager: true, query: '?url', import: 'default' });
@@ -87,7 +100,7 @@ let selectedFile = null;
 let currentResults = [];
 let lastDecision = null;
 let exchange = null;
-const ratesReady = api('GET', '/api/exchange-rates').then(data => { exchange = data.rates; }).catch(() => {});
+const ratesReady = api('GET', '/api/exchange-rates', undefined, { timeout: 8000 }).then(data => { exchange = data.rates; }).catch(() => {});
 
 function bynPrice(product) {
   const rate = exchange?.rates?.[product.currency];
@@ -122,6 +135,7 @@ let resetToken = new URLSearchParams(location.search).get('reset');
 let selectedSample = null;
 let searchTimer = null;
 let searchBusy = false;
+let searchController = null;
 let lastSearch = null;
 
 function showToast(message) {
@@ -590,7 +604,9 @@ function resetUpload() {
   $('#search-audience').value = 'auto';
   $('#search-color').value = 'auto';
   clearTimeout(searchTimer);
+  searchController?.abort(); searchController = null;
   searchBusy = false;
+  $('#cancel-search').hidden = true; $('#search-status').hidden = true;
   clearUpload();
   $('#upload-start').hidden = false;
   $('#upload-results').hidden = true;
@@ -662,9 +678,9 @@ function acceptPhoto(file) {
   testImage.src = url;
 }
 
-async function ensureSearchPhotoUploaded() {
+async function ensureSearchPhotoUploaded(signal) {
   if (selectedPhoto?.photoId) return selectedPhoto.photoId;
-  const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
+  const uploaded = await apiRaw('POST', '/api/photos', selectedFile, signal);
   if (selectedPhoto) selectedPhoto.photoId = uploaded.id;
   document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
   return uploaded.id;
@@ -689,35 +705,53 @@ async function startSearch() {
     return;
   }
   searchBusy = true;
+  const controller = new AbortController();
+  searchController = controller;
+  $('#cancel-search').hidden = false;
+  $('#search-status').hidden = false;
+  $('#search-status').textContent = 'Соединяемся с сервером…';
   lastSearch = { ...selectedPhoto };
   const startedAt = Date.now();
   $('#search-photo').disabled = true;
   $('#search-photo').innerHTML = `<img class="loader-gif" src="${loaderGifUrl}" alt="" aria-hidden="true"><span>Собираем подборку…</span>`;
   let searchResponse;
   try {
-    const capabilities = await api('GET', '/api/search-capabilities');
+    const capabilities = await api('GET', '/api/search-capabilities', undefined, { signal: controller.signal });
     if (capabilities.mode === 'browser') {
       $('#search-photo span').textContent = 'Загружаем модель и ищем…';
-      const photoKey = lastSearch.sample ? `sample:${selectedSample}` : await ensureSearchPhotoUploaded();
+      $('#search-status').textContent = lastSearch.sample ? 'Готовим поиск…' : 'Сохраняем фото в аккаунте…';
+      const photoKey = lastSearch.sample ? `sample:${selectedSample}` : await ensureSearchPhotoUploaded(controller.signal);
       const { searchInBrowser } = await import('./browser-search.js');
-      searchResponse = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, category, audience, color, photoKey);
+      searchResponse = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, category, audience, color, photoKey, { signal: controller.signal, onProgress: message => { if (!controller.signal.aborted) $('#search-status').textContent = message; } });
     } else if (capabilities.mode === 'server' && lastSearch.sample) {
-      searchResponse = await api('POST', '/api/search', { sampleId: selectedSample, category, audience, color });
+      searchResponse = await api('POST', '/api/search', { sampleId: selectedSample, category, audience, color }, { signal:controller.signal });
     } else if (capabilities.mode === 'server') {
-      const photoId = await ensureSearchPhotoUploaded();
-      searchResponse = await api('POST', '/api/search', { photoId, category, audience, color });
+      const photoId = await ensureSearchPhotoUploaded(controller.signal);
+      searchResponse = await api('POST', '/api/search', { photoId, category, audience, color }, { signal:controller.signal });
     } else { throw new Error('Поиск временно недоступен.'); }
   } catch (failure) {
-    searchBusy = false;
+    if (searchController !== controller) return;
+    searchController = null; searchBusy = false;
+    $('#cancel-search').hidden = true; $('#search-status').hidden = true;
     $('#search-photo').disabled = false;
     $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
-    error.textContent = failure.message || 'Не удалось запустить поиск. Проверь соединение и попробуй снова.';
+    error.textContent = failure.name === 'AbortError' ? 'Поиск отменён. Можно запустить снова.' : (failure.message || 'Не удалось запустить поиск. Проверь соединение и попробуй снова.');
     error.hidden = false;
     return;
   }
-  await ratesReady;
+  await Promise.race([ratesReady, wait(3000)]);
   await wait(Math.max(0, 900 - (Date.now() - startedAt)));
-  searchBusy = false;
+  if (searchController !== controller) return;
+  if (controller.signal.aborted) {
+    searchController = null; searchBusy = false;
+    $('#cancel-search').hidden = true; $('#search-status').hidden = true;
+    $('#search-photo').disabled = false;
+    $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
+    error.textContent = 'Поиск отменён. Можно запустить снова.'; error.hidden = false;
+    return;
+  }
+  searchController = null; searchBusy = false;
+  $('#cancel-search').hidden = true; $('#search-status').hidden = true;
   $('#search-photo').disabled = false;
   $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
   if (!$('#upload-dialog').open) return;
@@ -877,6 +911,7 @@ $$('dialog').forEach(dialog => {
   dialog.addEventListener('close', () => {
     if (dialog.id === 'upload-dialog') {
       clearTimeout(searchTimer);
+      searchController?.abort(); searchController = null;
       searchBusy = false;
       if (selectedPhoto?.url && !selectedPhoto.sample) URL.revokeObjectURL(selectedPhoto.url);
     }
@@ -930,6 +965,7 @@ $('#choose-photo').addEventListener('click', () => $('#photo-input').click());
 $('#photo-input').addEventListener('change', event => acceptPhoto(event.target.files[0]));
 $('#remove-photo').addEventListener('click', clearUpload);
 $('#search-photo').addEventListener('click', startSearch);
+$('#cancel-search').addEventListener('click', () => searchController?.abort());
 $('#new-search').addEventListener('click', () => { resetUpload(); $('#choose-photo').focus(); });
 $('#result-sort').addEventListener('change', renderSearchResults);
 $('#refine-search').addEventListener('click', () => { $('#upload-results').hidden = true; $('#upload-start').hidden = false; $('#upload-dialog').setAttribute('aria-labelledby', 'upload-title'); $('#search-category').focus(); });

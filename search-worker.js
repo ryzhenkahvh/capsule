@@ -9,7 +9,7 @@ let modelPromise;
 let catalogPromise;
 let cachedEmbedding = null;
 const MODEL = 'Xenova/clip-vit-base-patch32';
-async function modelParts() {
+async function modelParts(progress) {
   modelPromise ??= (async () => {
     const { AutoProcessor, CLIPVisionModelWithProjection, RawImage, env } = await import('@huggingface/transformers');
     env.backends.onnx.wasm.numThreads = 1; // shared hosting need not enable cross-origin isolation
@@ -22,7 +22,7 @@ async function modelParts() {
     };
     const [processor, model] = await Promise.all([
       AutoProcessor.from_pretrained(MODEL),
-      CLIPVisionModelWithProjection.from_pretrained(MODEL, { device: 'wasm', dtype: 'q8' }),
+      CLIPVisionModelWithProjection.from_pretrained(MODEL, { device: 'wasm', dtype: 'q8', progress_callback: event => { if (event.status === 'progress' && event.file?.includes('vision_model') && Number.isFinite(event.progress)) progress(`Загружаем модель: ${Math.min(100,Math.round(event.progress))}%`); } }),
     ]);
     return { processor, model, RawImage };
   })().catch(error => { modelPromise = null; throw error; });
@@ -39,8 +39,10 @@ async function catalogData() {
   })().catch(error => { catalogPromise = null; throw error; });
   return catalogPromise;
 }
-async function searchInBrowser(photo, category, audience, color, cacheKey) {
-  const [{ processor, model, RawImage }, { catalog, vectors, hintsData }] = await Promise.all([modelParts(), catalogData()]);
+async function searchInBrowser(photo, category, audience, color, cacheKey, progress) {
+  progress('Загружаем модель и каталог…');
+  const [{ processor, model, RawImage }, { catalog, vectors, hintsData }] = await Promise.all([modelParts(progress), catalogData()]);
+  progress('Распознаём фото и собираем образы…');
   let query = cachedEmbedding?.key === cacheKey ? cachedEmbedding.query : null;
   if (!query) {
     const source = typeof photo === 'string' ? await RawImage.read(photo) : await RawImage.fromBlob(photo);
@@ -72,7 +74,7 @@ async function searchInBrowser(photo, category, audience, color, cacheKey) {
 self.onmessage = async event => {
   const { id, photo, category, audience, color, cacheKey } = event.data;
   try {
-    const result = await searchInBrowser(photo, category, audience, color, cacheKey);
+    const result = await searchInBrowser(photo, category, audience, color, cacheKey, progress => self.postMessage({ id, progress }));
     self.postMessage({ id, result });
   } catch (error) {
     self.postMessage({ id, error: error?.message || 'Не удалось выполнить поиск.' });

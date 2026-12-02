@@ -13,7 +13,8 @@
     "test:api": "node tools/api_test.mjs",
     "predev": "node tools/prepare-web-search.mjs",
     "prebuild": "node tools/prepare-web-search.mjs",
-    "package:php": "node tools/package-php.mjs"
+    "package:php": "node tools/package-php.mjs",
+    "build:hosting": "npm run build && node tools/sync-hosting.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.2",
