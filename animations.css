@@ -487,16 +487,6 @@
 .how .step-icon .icon{color:#6E2427!important}
 .how .how-step a,.how .how-step button,.how .how-step a span,.how .how-step button span{color:#FFD3D5!important;background-image:linear-gradient(currentColor,currentColor)}
 
-/* Round 10: intro overlay with loading.mp4 */
-.intro-overlay{position:fixed;inset:0;z-index:300;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s;opacity:1;overflow:hidden}
-.intro-overlay.is-leaving{opacity:0;visibility:hidden}
-/* ambilight backlight: blurred cover-fit copy fills the screen behind the sharp video */
-.intro-overlay .intro-video-glow{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.32);filter:blur(52px) saturate(1.75) brightness(.6);z-index:0;opacity:.92;pointer-events:none}
-.intro-overlay .intro-video-main{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent}
-.intro-on{overflow:hidden;background:#000}
-.intro-on body{background:#000}
-@media(prefers-reduced-motion:reduce){.intro-overlay .intro-video-glow{filter:blur(52px) saturate(1.4) brightness(.5)}}
-
 /* Round 11: "how it works" 1:1 with Figma image2 */
 .how{background:linear-gradient(100deg,#6E2427 0%,#4F1A1C 100%)!important;padding-block:96px 104px}
 .how-grid{grid-template-columns:1.1fr 1fr 1fr 1fr;gap:48px;align-items:start}

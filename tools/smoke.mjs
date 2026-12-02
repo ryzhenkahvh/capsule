@@ -6,6 +6,8 @@ const base = process.env.BASE_URL || 'http://localhost:8080';
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const errors = [];
+const videoRequests = [];
+page.on('request', request => { if (/\.(?:mp4|webm)(?:[?#]|$)/i.test(request.url())) videoRequests.push(request.url()); });
 page.on('pageerror', error => errors.push(error.message));
 const email = `smoke-${Date.now()}@example.com`;
 const password = 'smoke-pass-123';
@@ -14,6 +16,8 @@ try {
   assert.equal(response.status(), 201);
   await page.goto(base, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !document.querySelector('#account-button').innerText.includes('Войти'));
+  assert.equal(await page.locator('video, .intro-overlay').count(), 0);
+  assert.deepEqual(videoRequests, []);
   await page.locator('.hero-buttons [data-action="upload"]').click();
   await page.locator('#photo-input').setInputFiles({ name: 'sweater.webp', mimeType: 'image/webp', buffer: fs.readFileSync(new URL('../assets/sweater.webp', import.meta.url)) });
   await page.locator('#upload-preview').waitFor({ state: 'visible' });
