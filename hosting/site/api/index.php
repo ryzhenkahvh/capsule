@@ -684,62 +684,6 @@ function httpPostJson(string $url, array $payload, array $headers): array
     return $data;
 }
 
-// Step 1: Yandex Vision classifies the garment on the photo. The photo goes ONLY to Yandex.
-// Returns the top label, or null when the model is not configured or not confident.
-function classifyPhoto(string $path): ?string
-{
-    $cfg = cfg()['vision'] ?? [];
-    if (empty($cfg['api_key']) || empty($cfg['folder_id']) || empty($cfg['model'])) {
-        return null;
-    }
-    $data = httpPostJson(
-        $cfg['url'] ?? 'https://vision.api.cloud.yandex.net/vision/v1/batchAnalyze',
-        [
-            'folderId' => $cfg['folder_id'],
-            'analyzeSpecs' => [[
-                'content' => base64_encode((string)file_get_contents($path)),
-                'features' => [['type' => 'CLASSIFICATION', 'classificationConfig' => ['model' => $cfg['model']]]],
-            ]],
-        ],
-        ['Authorization: Api-Key ' . $cfg['api_key']]
-    );
-    $props = $data['results'][0]['results'][0]['classification']['properties'] ?? [];
-    usort($props, fn ($a, $b) => ($b['probability'] ?? 0) <=> ($a['probability'] ?? 0));
-    $top = $props[0] ?? null;
-    if (!$top || ($top['probability'] ?? 0) < 0.4 || empty($top['name'])) {
-        return null;
-    }
-    return (string)$top['name'];
-}
-
-// Step 2: DeepSeek (text only) picks catalog items that go with the category. Only the category text is sent.
-function composeLook(string $category): ?array
-{
-    $cfg = cfg()['deepseek'] ?? [];
-    if (empty($cfg['api_key'])) {
-        return null;
-    }
-    $allowed = PRODUCT_IDS;
-    $data = httpPostJson(
-        ($cfg['url'] ?? 'https://api.deepseek.com') . '/chat/completions',
-        [
-            'model' => $cfg['model'] ?? 'deepseek-flash',
-            'temperature' => 0.3,
-            'response_format' => ['type' => 'json_object'],
-            'messages' => [
-                ['role' => 'system', 'content' => 'Ты стилист CAPSULE. Выбери 3 вещи из списка, которые хорошо сочетаются с вещью пользователя. Отвечай только JSON вида {"results":["id1","id2","id3"]}, используй только id из списка: ' . implode(', ', $allowed) . '.'],
-                ['role' => 'user', 'content' => 'Вещь пользователя: ' . $category],
-            ],
-        ],
-        ['Authorization: Bearer ' . $cfg['api_key']]
-    );
-    $content = $data['choices'][0]['message']['content'] ?? '';
-    $parsed = json_decode((string)$content, true);
-    $ids = is_array($parsed['results'] ?? null) ? $parsed['results'] : [];
-    $valid = array_values(array_unique(array_filter($ids, fn ($id) => is_string($id) && in_array($id, $allowed, true))));
-    return count($valid) > 0 ? array_slice($valid, 0, 3) : null;
-}
-
 // Support assistant (DeepSeek, text only). The model answers questions about CAPSULE and cannot act on accounts or orders.
 const SUPPORT_PROMPT = 'Ты помощник сервиса CAPSULE (capsule.by) — сервиса подбора образов. Отвечай по-русски, коротко и дружелюбно.'
     . ' Что известно о сервисе: пользователь может сохранять понравившиеся вещи «В капсулу» после входа в аккаунт;'
@@ -801,8 +745,7 @@ function supportChat(array $b): never
     send(['answer' => $answer]);
 }
 
-// Search: sample ids use fixed demo sets. A user's photo goes through Yandex Vision + DeepSeek when configured,
-// otherwise (or on any AI error) it falls back to the demo set.
+// Legacy PHP API cannot perform visual search; use the Node.js API for this feature.
 function search(array $b): never
 {
     if (array_key_exists('sampleId', $b)) {
@@ -816,22 +759,8 @@ function search(array $b): never
     if ($user === null) {
         fail(401, 'Войди в аккаунт, чтобы искать по своему фото.');
     }
-    $photo = ownPhoto(str($b['photoId'] ?? null), $user);
-    $mode = 'demo';
-    $results = DEFAULT_RESULTS;
-    $category = null;
-    try {
-        $path = uploadDir() . '/' . basename($photo['file_name']);
-        $category = is_file($path) ? classifyPhoto($path) : null;
-        $ai = $category !== null ? composeLook($category) : null;
-        if ($ai !== null) {
-            $results = $ai;
-            $mode = 'ai';
-        }
-    } catch (Throwable $e) {
-        error_log('[ai] ' . $e->getMessage());
-    }
-    send(['mode' => $mode, 'photoId' => $photo['id'], 'category' => $category, 'results' => $results]);
+    ownPhoto(str($b['photoId'] ?? null), $user);
+    fail(503, 'Поиск по фото недоступен в PHP-версии. Подключите Node.js API.');
 }
 
 // ---------- fit (virtual try-on profile) ----------

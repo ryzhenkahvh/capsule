@@ -21,6 +21,22 @@ try {
   await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 60000 });
   assert.ok(await page.locator('#search-results .result-card').count() > 1);
   assert.match(await page.locator('#search-result-description').innerText(), /Livostyle/);
+  const rateResponse = await page.request.get(`${base}/api/exchange-rates`);
+  const rateData = await rateResponse.json();
+  if (rateData.rates?.rates?.USD) {
+    const priceText = await page.locator('#search-results .result-info strong').first().innerText();
+    assert.match(priceText, /BYN|Br/);
+    assert.doesNotMatch(priceText, /≈|\d[,.]\d/); // BYN is rounded to a whole ruble
+    assert.match(await page.locator('#search-results .result-info small').first().innerText(), /USD|\$/);
+    assert.match(await page.locator('#rate-note').innerText(), /НБ РБ/);
+  }
+  await page.locator('#marketplace-query').fill('чёрное платье');
+  const wbUrl = new URL(await page.locator('#marketplace-wb').getAttribute('href'));
+  const ozonUrl = new URL(await page.locator('#marketplace-ozon').getAttribute('href'));
+  assert.equal(wbUrl.host, 'www.wildberries.by');
+  assert.equal(wbUrl.searchParams.get('search'), 'чёрное платье');
+  assert.equal(ozonUrl.host, 'www.ozon.by');
+  assert.equal(ozonUrl.searchParams.get('text'), 'чёрное платье');
   assert.match(await page.locator('#search-results .result-image').first().getAttribute('href'), /^https:\/\//);
   await page.locator('#result-sort').selectOption('price');
   const favorite = page.locator('#search-results [data-action="favorite"]').first();

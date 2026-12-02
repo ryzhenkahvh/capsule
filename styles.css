@@ -168,3 +168,10 @@
 .search-category-label { display: block; margin: 18px 0 8px; font-weight: 600; }
 .search-category-label span { display: block; margin-top: 3px; font-size: .82rem; font-weight: 400; opacity: .7; }
 .search-category-select { width: 100%; padding: 12px; border: 1px solid #d8c9c7; border-radius: 8px; background: white; color: #33292b; }
+
+.marketplace-search { margin: 20px 0; padding: 18px; border: 1px solid #e4d4d1; border-radius: 14px; background: #fffaf9; }
+.marketplace-search p { margin: 8px 0; font-size: .9rem; line-height: 1.5; }
+.marketplace-search label { display: block; font-size: .85rem; margin: 10px 0 5px; }
+.marketplace-search input { width: 100%; padding: 10px 12px; border: 1px solid #d8c9c7; border-radius: 8px; background: white; }
+.marketplace-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.marketplace-actions .button { text-decoration: none; }

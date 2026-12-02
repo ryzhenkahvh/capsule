@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 import { SAVEABLE_IDS } from './catalog.js';
 import { getCatalog, searchPhoto } from './search/index.js';
+import { exchangeRates } from './search/exchange.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -187,6 +188,11 @@ app.use('/api', (req, res, next) => {
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/exchange-rates', async (req, res) => {
+  const rates = await exchangeRates.getRates();
+  res.set('Cache-Control', 'no-store');
+  res.json({ rates });
+});
 
 app.post('/api/auth/register', async (req, res, next) => {
   try {

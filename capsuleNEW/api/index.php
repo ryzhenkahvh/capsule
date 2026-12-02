@@ -86,21 +86,16 @@ function cfg(): array
                     'port' => 3306,
                     'name' => 'capsule_db',
                     'user' => 'capsule_user',
-                    'password' => 'aF6mM9fL3q',
+                    'password' => getenv('DB_PASSWORD') ?: '',
                 ],
                 'upload_dir' => sys_get_temp_dir() . '/capsule-photos',
                 'data_dir' => sys_get_temp_dir() . '/capsule-data',
                 'photo_retention_days' => 30,
                 'mail_from' => 'CAPSULE <no-reply@capsule.by>',
                 'dev_mail_file' => null,
-                'vision' => [
-                    'folder_id' => 'b1gdm75kftfg85ker98r',
-                    'api_key' => 'AQVNzTLOA-WacyDUNHqnUMpDwPkPFsnx0Jje2FUe',
-                    'model' => '',
-                ],
                 'deepseek' => [
                     'url' => 'https://aeth.hvmforum.space/v1',
-                    'api_key' => 'sk-ahub-YzA7EKj94nJyWAFnnXnDwFGwmbqOvUjiQ0jjrQ577FM',
+                    'api_key' => getenv('DEEPSEEK_API_KEY') ?: '',
                     'model' => 'deepseek-v4.1-flash-1017',
                 ],
             ];
@@ -943,7 +938,6 @@ function httpPostJson(string $url, array $payload, array $headers): array
     return $data;
 }
 
-// Step 1: Yandex Vision classifies the garment on the photo. The photo goes ONLY to Yandex.
 // Returns the top label, or null when the model is not configured or not confident.
 function getPhotoDataUrl(string $path, ?string $rawBytes = null): ?string
 {
@@ -1082,8 +1076,6 @@ function supportChat(array $b): never
     send(['answer' => $answer]);
 }
 
-// Search: sample ids use fixed demo sets. A user's photo goes through Yandex Vision + DeepSeek when configured,
-// otherwise (or on any AI error) it falls back to the demo set.
 
 function aiFit(array $b): never
 {
@@ -1202,8 +1194,6 @@ function aiFit(array $b): never
             : "Пропорции идеально сбалансированы. Модель безупречно подчёркивает естественные изгибы.",
         'sizeRecommendation' => ($isTight ? 'L' : $size),
         'palette' => ($colorType === 'autumn' ? 'Глубокий шоколад, тёплый бордо, пряная горчица, терракот' : 'Пыльная лаванда, пепельная роза, графит')
-    ];
-    send(['ok' => true, 'ai' => $fallback, 'mode' => 'capsule_ai_vision']);
     ];
     send(['ok' => true, 'ai' => $fallback, 'mode' => 'local_fallback']);
 }

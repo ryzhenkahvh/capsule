@@ -84,6 +84,24 @@ let infoReturn = null;
 let selectedPhoto = null;
 let selectedFile = null;
 let currentResults = [];
+let exchange = null;
+const ratesReady = api('GET', '/api/exchange-rates').then(data => { exchange = data.rates; }).catch(() => {});
+
+function bynPrice(product) {
+  const rate = exchange?.rates?.[product.currency];
+  return Number.isFinite(product.price) && Number.isFinite(rate) && rate > 0 ? product.price * rate : null;
+}
+function currencyPrice(value, currency) {
+  try { return new Intl.NumberFormat('ru-BY', { style: 'currency', currency, ...(currency === 'BYN' ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : {}) }).format(value); }
+  catch { return `${currency === 'BYN' ? Math.round(value) : value.toFixed(2)} ${currency}`; }
+}
+const marketplaceTerms = { dress: 'платье', top: 'блузка топ', sweater: 'свитер', outerwear: 'куртка', trousers: 'брюки', shorts: 'шорты', skirt: 'юбка', jumpsuit: 'комбинезон', swimwear: 'купальник', loungewear: 'домашняя одежда', sportswear: 'спортивная одежда', shoes: 'обувь', bag: 'сумка', jewelry: 'украшения', hat: 'головной убор', accessory: 'аксессуары' };
+function updateMarketplaceLinks() {
+  const query = $('#marketplace-query').value.trim().slice(0, 100) || 'одежда';
+  const wb = new URL('https://www.wildberries.by/catalog/0/search.aspx'); wb.searchParams.set('search', query);
+  const ozon = new URL('https://www.ozon.by/search/'); ozon.searchParams.set('text', query);
+  $('#marketplace-wb').href = wb.href; $('#marketplace-ozon').href = ozon.href;
+}
 let resetToken = new URLSearchParams(location.search).get('reset');
 let selectedSample = null;
 let searchTimer = null;
@@ -122,6 +140,7 @@ async function loadSession() {
   } catch {
     user = null;
   }
+  await ratesReady;
   if (user) await loadSaved();
   updateAccount();
   syncFavorites();
@@ -510,7 +529,7 @@ function openInfo(type) {
     content = `<p>В концепции CAPSULE вещи можно искать по фото и сравнивать между маркетплейсами и брендами. На витрине показаны примеры названий из презентации.</p><h3>Что планируется</h3><ul><li>Подключение каталогов маркетплейсов и локальных брендов.</li><li>Единая карточка товара с ценой, составом, размерами и отзывами.</li><li>Переход в магазин для покупки.</li></ul><p>Сейчас это демонстрация интерфейса: партнёрские подключения и актуальные каталоги не активны.</p><button class="button button-wine" data-action="compare" data-id="sweater">Посмотреть пример сравнения ${icon('arrow')}</button>`;
   } else if (type === 'faq') {
     title = 'Вопросы и ответы';
-    content = `<div class="info-list"><div><strong>Это настоящий поиск по фото?</strong><p>Да. По фото ищем визуально похожие товары в каталоге Livostyle. Совпадения могут быть неточными.</p></div><div><strong>Цены актуальные?</strong><p>Цены в результатах поиска взяты из каталога в долларах США и могут устареть. Проверяй цену и доставку на сайте магазина.</p></div><div><strong>Можно сохранять образы?</strong><p>Да. Находки хранятся в твоём аккаунте на сервере CAPSULE, поэтому доступны после входа с любого устройства.</p></div><div><strong>Есть мужские образы?</strong><p>Да. В ленте есть фильтр «Для него», а в капсулах — мужские и парные образы.</p></div></div>`;
+    content = `<div class="info-list"><div><strong>Это настоящий поиск по фото?</strong><p>Да. По фото ищем визуально похожие товары в каталоге Livostyle. Совпадения могут быть неточными.</p></div><div><strong>Цены актуальные?</strong><p>Цены из каталога пересчитаны в белорусские рубли по курсу НБ РБ и могут устареть. Итоговую цену и доставку проверяй в магазине.</p></div><div><strong>Можно сохранять образы?</strong><p>Да. Находки хранятся в твоём аккаунте на сервере CAPSULE, поэтому доступны после входа с любого устройства.</p></div><div><strong>Есть мужские образы?</strong><p>Да. В ленте есть фильтр «Для него», а в капсулах — мужские и парные образы.</p></div></div>`;
   } else if (type === 'delivery' || type === 'returns') {
     title = 'Доставка и возврат';
     content = `<p>CAPSULE — витрина и помощник по выбору, а не магазин. В рабочей версии покупка, доставка и возврат будут оформляться на стороне магазина-партнёра.</p><button class="button button-outline" data-action="compare" data-id="sweater">Посмотреть пример товара ${icon('arrow')}</button>`;
@@ -655,6 +674,7 @@ async function startSearch() {
     error.hidden = false;
     return;
   }
+  await ratesReady;
   await wait(Math.max(0, 900 - (Date.now() - startedAt)));
   searchBusy = false;
   $('#search-photo').disabled = false;
@@ -671,6 +691,10 @@ async function startSearch() {
   $('#search-result-heading').textContent = lastSearch.sample ? `Вдохновились: ${products[selectedSample]?.short || 'пример'}` : 'Похожие вещи по твоему фото';
   $('#search-result-description').textContent = 'Ищем визуально похожие вещи в каталоге Livostyle. Это не обязательно точные совпадения.';
   $('#result-count').textContent = `Найдено: ${results.length}`;
+  const category = $('#search-category').value || results[0]?.category;
+  $('#marketplace-query').value = marketplaceTerms[category] || 'одежда';
+  updateMarketplaceLinks();
+  $('#rate-note').textContent = exchange ? `Цены в BYN по курсу НБ РБ на ${exchange.date}${exchange.stale ? ' (сохранённый курс)' : ''}. Итоговая сумма может отличаться.` : 'Курс НБ РБ недоступен: показываем цены в исходной валюте.';
   renderSearchResults();
   $('#upload-dialog').scrollTop = 0;
   $('#new-search').focus({ preventScroll: true });
@@ -683,12 +707,15 @@ function realProductCard(product) {
   const image = safeHttps(product.image);
   const link = safeHttps(product.url);
   const title = escapeHTML(product.title || 'Вещь');
-  const price = Number.isFinite(product.price) ? new Intl.NumberFormat('ru-RU', { style: 'currency', currency: product.currency || 'USD' }).format(product.price) : 'Цена в магазине';
-  return `<article class="result-card"><a class="result-image" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть в магазине: ${title}"><img src="${escapeHTML(image)}" alt="${title}" loading="lazy"></a><div class="result-info"><h3>${title}</h3><strong>${escapeHTML(price)}</strong><small>${escapeHTML(product.store || 'Магазин')} · ${product.inStock ? 'наличие уточняйте в магазине' : 'наличие неизвестно'}</small><div class="result-bottom"><a class="text-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">В магазин ${icon('arrow')}</a>${favoriteButton(escapeHTML(product.id))}</div></div></article>`;
+  const originalPrice = Number.isFinite(product.price) ? currencyPrice(product.price, product.currency || 'USD') : 'Цена в магазине';
+  const byn = bynPrice(product);
+  const price = byn !== null ? currencyPrice(byn, 'BYN') : originalPrice;
+  const original = byn !== null && product.currency !== 'BYN' ? `<small>${escapeHTML(originalPrice)} · курс НБ РБ на ${escapeHTML(exchange.date)}${exchange.stale ? ' (сохранённый)' : ''}</small>` : '';
+  return `<article class="result-card"><a class="result-image" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть в магазине: ${title}"><img src="${escapeHTML(image)}" alt="${title}" loading="lazy"></a><div class="result-info"><h3>${title}</h3><strong>${escapeHTML(price)}</strong>${original}<small>${escapeHTML(product.store || 'Магазин')} · ${product.inStock ? 'наличие уточняйте в магазине' : 'наличие неизвестно'}</small><div class="result-bottom"><a class="text-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">В магазин ${icon('arrow')}</a>${favoriteButton(escapeHTML(product.id))}</div></div></article>`;
 }
 function renderSearchResults() {
   const resultProducts = [...currentResults];
-  if ($('#result-sort').value === 'price') resultProducts.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  if ($('#result-sort').value === 'price') resultProducts.sort((a, b) => (bynPrice(a) ?? Infinity) - (bynPrice(b) ?? Infinity));
   $('#search-results').innerHTML = resultProducts.map(realProductCard).join('') || '<p>Похожих вещей пока не найдено.</p>';
   syncFavorites();
 }
@@ -830,6 +857,7 @@ $('#remove-photo').addEventListener('click', clearUpload);
 $('#search-photo').addEventListener('click', startSearch);
 $('#new-search').addEventListener('click', () => { resetUpload(); $('#choose-photo').focus(); });
 $('#result-sort').addEventListener('change', renderSearchResults);
+$('#marketplace-query').addEventListener('input', updateMarketplaceLinks);
 const dropZone = $('#drop-zone');
 ['dragenter', 'dragover'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); if (!searchBusy) dropZone.classList.add('drag-over'); }));
 ['dragleave', 'drop'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.remove('drag-over'); }));
