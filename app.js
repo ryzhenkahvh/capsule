@@ -659,18 +659,27 @@ async function startSearch() {
   $('#search-photo').innerHTML = `<img class="loader-gif" src="${loaderGifUrl}" alt="" aria-hidden="true"><span>Собираем подборку…</span>`;
   let results;
   try {
-    if (lastSearch.sample) {
+    const capabilities = await api('GET', '/api/search-capabilities');
+    if (capabilities.mode === 'browser') {
+      $('#search-photo span').textContent = 'Загружаем модель и ищем…';
+      if (!lastSearch.sample) {
+        const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
+        document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
+      }
+      const { searchInBrowser } = await import('./browser-search.js');
+      results = await searchInBrowser(lastSearch.sample ? lastSearch.url : selectedFile, $('#search-category').value);
+    } else if (capabilities.mode === 'server' && lastSearch.sample) {
       results = (await api('POST', '/api/search', { sampleId: selectedSample, category: $('#search-category').value })).results;
-    } else {
+    } else if (capabilities.mode === 'server') {
       const uploaded = await apiRaw('POST', '/api/photos', selectedFile);
       results = (await api('POST', '/api/search', { photoId: uploaded.id, category: $('#search-category').value })).results;
       document.dispatchEvent(new CustomEvent('capsule:photo-saved', { detail: { id: uploaded.id } }));
-    }
+    } else { throw new Error('Поиск временно недоступен.'); }
   } catch (failure) {
     searchBusy = false;
     $('#search-photo').disabled = false;
     $('#search-photo').innerHTML = `${icon('search')}<span>Найти похожие вещи</span>`;
-    error.textContent = failure.message;
+    error.textContent = failure.message || 'Не удалось запустить поиск. Проверь соединение и попробуй снова.';
     error.hidden = false;
     return;
   }

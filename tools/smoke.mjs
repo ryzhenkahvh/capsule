@@ -22,7 +22,7 @@ try {
   await page.locator('#photo-input').setInputFiles({ name: 'sweater.webp', mimeType: 'image/webp', buffer: fs.readFileSync(new URL('../assets/sweater.webp', import.meta.url)) });
   await page.locator('#upload-preview').waitFor({ state: 'visible' });
   await page.locator('#search-photo').click();
-  await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 60000 });
+  await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 180000 });
   assert.ok(await page.locator('#search-results .result-card').count() > 1);
   assert.match(await page.locator('#search-result-description').innerText(), /Livostyle/);
   const rateResponse = await page.request.get(`${base}/api/exchange-rates`);
@@ -42,6 +42,13 @@ try {
   assert.equal(ozonUrl.host, 'www.ozon.by');
   assert.equal(ozonUrl.searchParams.get('text'), 'чёрное платье');
   assert.match(await page.locator('#search-results .result-image').first().getAttribute('href'), /^https:\/\//);
+  const firstTitle = await page.locator('#search-results h3').first().innerText();
+  await page.locator('#new-search').click();
+  await page.locator('[data-sample="dress"]').first().click();
+  await page.locator('#search-photo').click();
+  await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 120000 });
+  assert.ok(await page.locator('#search-results .result-card').count() > 1);
+  assert.notEqual(await page.locator('#search-results h3').first().innerText(), firstTitle);
   await page.locator('#result-sort').selectOption('price');
   const favorite = page.locator('#search-results [data-action="favorite"]').first();
   const id = await favorite.getAttribute('data-id');

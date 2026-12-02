@@ -544,16 +544,77 @@ function deleteAccount(array $b): never
     send(['ok' => true]);
 }
 
+// Shared public catalog: saved product IDs are validated against this snapshot.
+function catalogItems(): array
+{
+    static $byId = null;
+    if ($byId !== null) return $byId;
+    $file = dirname(__DIR__) . '/search-data/catalog.json';
+    $raw = @file_get_contents($file);
+    $catalog = $raw !== false ? json_decode($raw, true) : null;
+    if (!is_array($catalog) || !is_array($catalog['items'] ?? null)) {
+        fail(503, 'Каталог временно недоступен.');
+    }
+    $byId = [];
+    foreach ($catalog['items'] as $item) {
+        if (is_array($item) && is_string($item['id'] ?? null)) $byId[$item['id']] = $item;
+    }
+    return $byId;
+}
+
+// Official NBRB rates (BYN per unit); keep a bounded, clearly marked stale cache.
+function exchangeRates(): never
+{
+    $file = dataDir() . '/exchange-rates.json';
+    $cached = is_file($file) ? json_decode((string)file_get_contents($file), true) : null;
+    $now = time();
+    $age = is_array($cached) ? $now - (int)($cached['fetchedAt'] / 1000) : PHP_INT_MAX;
+    if ($age >= 0 && $age < 14400) { $cached['stale'] = false; send(['rates' => $cached]); }
+    $rows = null;
+    if (function_exists('curl_init')) {
+        $ch = curl_init('https://api.nbrb.by/exrates/rates?periodicity=0');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 3, CURLOPT_HTTPHEADER => ['Accept: application/json']]);
+        $raw = curl_exec($ch);
+        $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        if ($status === 200 && is_string($raw)) $rows = json_decode($raw, true);
+    }
+    if (is_array($rows)) {
+        $rates = ['BYN' => 1]; $dates = [];
+        foreach ($rows as $row) {
+            $currency = $row['Cur_Abbreviation'] ?? '';
+            $scale = (float)($row['Cur_Scale'] ?? 0); $official = (float)($row['Cur_OfficialRate'] ?? 0);
+            $date = (string)($row['Date'] ?? '');
+            if (in_array($currency, ['USD', 'RUB', 'EUR'], true) && $scale > 0 && $official > 0 && preg_match('/^\d{4}-\d{2}-\d{2}/', $date)) {
+                $rates[$currency] = $official / $scale; $dates[] = substr($date, 0, 10);
+            }
+        }
+        if (isset($rates['USD']) && $dates) {
+            sort($dates);
+            $cached = ['rates' => $rates, 'date' => $dates[0], 'fetchedAt' => $now * 1000, 'source' => 'НБ РБ', 'stale' => false];
+            @file_put_contents($file, json_encode($cached), LOCK_EX);
+            send(['rates' => $cached]);
+        }
+    }
+    if (is_array($cached) && $age >= 0 && $age <= 72 * 3600) { $cached['stale'] = true; send(['rates' => $cached]); }
+    send(['rates' => null]);
+}
+
 function savedList(): never
 {
     $user = requireUser();
     $rows = many('SELECT item_id FROM saved_items WHERE user_id = ? ORDER BY created_at', [$user['id']]);
-    send(['ids' => array_column($rows, 'item_id')]);
+    $ids = array_column($rows, 'item_id');
+    $catalog = catalogItems();
+    $items = [];
+    foreach ($ids as $id) if (isset($catalog[$id])) $items[] = $catalog[$id];
+    send(['ids' => $ids, 'items' => $items]);
 }
 
-function savedId(string $id): string
+function savedId(string $id, bool $deleting = false): string
 {
-    if (!isset(saveableIds()[$id])) {
+    if ($deleting && preg_match('/^[A-Za-z0-9_-]{1,64}$/D', $id)) return $id;
+    if (!isset(saveableIds()[$id]) && !isset(catalogItems()[$id])) {
         fail(400, 'Такой находки нет в каталоге.');
     }
     return $id;
@@ -570,7 +631,7 @@ function savedPut(string $id): never
 function savedDelete(string $id): never
 {
     $user = requireUser();
-    $id = savedId($id);
+    $id = savedId($id, true);
     run('DELETE FROM saved_items WHERE user_id = ? AND item_id = ?', [$user['id'], $id]);
     send(['ok' => true]);
 }
@@ -745,22 +806,10 @@ function supportChat(array $b): never
     send(['answer' => $answer]);
 }
 
-// Legacy PHP API cannot perform visual search; use the Node.js API for this feature.
+// The browser computes visual results locally; the old demo endpoint must not fake a result.
 function search(array $b): never
 {
-    if (array_key_exists('sampleId', $b)) {
-        $sample = $b['sampleId'];
-        if (!is_string($sample) || !isset(SAMPLE_RESULTS[$sample])) {
-            fail(400, 'Неизвестный пример.');
-        }
-        send(['mode' => 'demo', 'results' => SAMPLE_RESULTS[$sample]]);
-    }
-    $user = currentUser();
-    if ($user === null) {
-        fail(401, 'Войди в аккаунт, чтобы искать по своему фото.');
-    }
-    ownPhoto(str($b['photoId'] ?? null), $user);
-    fail(503, 'Поиск по фото недоступен в PHP-версии. Подключите Node.js API.');
+    fail(503, 'Обновите страницу, чтобы запустить поиск в браузере.');
 }
 
 // ---------- fit (virtual try-on profile) ----------
@@ -857,6 +906,8 @@ function dispatch(string $method, array $parts, array $b): void
     $c = $parts[1] ?? '';
     $n = count($parts);
 
+    if ($method === 'GET' && $a === 'search-capabilities' && $n === 1) send(['mode' => 'browser']);
+    if ($method === 'GET' && $a === 'exchange-rates' && $n === 1) exchangeRates();
     if ($method === 'GET' && $a === 'health' && $n === 1) {
         send(['ok' => true]);
     }

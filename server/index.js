@@ -188,6 +188,7 @@ app.use('/api', (req, res, next) => {
 });
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/search-capabilities', (req, res) => res.json({ mode: 'server' }));
 app.get('/api/exchange-rates', async (req, res) => {
   const rates = await exchangeRates.getRates();
   res.set('Cache-Control', 'no-store');

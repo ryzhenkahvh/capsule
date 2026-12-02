@@ -1,6 +1,10 @@
 Options -Indexes
 DirectoryIndex index.html
 
+# Browser ML runtime
+AddType application/wasm .wasm
+AddType text/javascript .mjs
+
 RewriteEngine On
 # JSON API: /api/... goes to api/index.php
 RewriteRule ^api/(.*)$ api/index.php?r=$1 [QSA,L]

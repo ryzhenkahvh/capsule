@@ -10,7 +10,10 @@
     "api": "node server/index.js",
     "start": "node server/migrate.js && node server/index.js",
     "migrate": "node server/migrate.js",
-    "test:api": "node tools/api_test.mjs"
+    "test:api": "node tools/api_test.mjs",
+    "predev": "node tools/prepare-web-search.mjs",
+    "prebuild": "node tools/prepare-web-search.mjs",
+    "package:php": "node tools/package-php.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.2",
