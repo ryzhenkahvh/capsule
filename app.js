@@ -725,6 +725,7 @@ async function startSearch() {
   lastDecision = searchResponse;
   currentResults = results;
   results.forEach(item => catalogItems.set(item.id, item));
+  searchResponse.capsule?.looks?.forEach(look => look.parts.forEach(part => { if (part.product) catalogItems.set(part.product.id, part.product); }));
   document.dispatchEvent(new CustomEvent('capsule:search', { detail: { count: results.length } }));
   $('#upload-start').hidden = true;
   $('#upload-results').hidden = false;
@@ -743,6 +744,7 @@ async function startSearch() {
   updateMarketplaceLinks();
   $('#rate-note').textContent = exchange ? `Цены в BYN по курсу НБ РБ на ${exchange.date}${exchange.stale ? ' (сохранённый курс)' : ''}. Итоговая сумма может отличаться.` : 'Курс НБ РБ недоступен: показываем цены в исходной валюте.';
   renderSearchResults();
+  renderCapsule(searchResponse.capsule, resolvedAudience, category);
   $('#upload-dialog').scrollTop = 0;
   $('#new-search').focus({ preventScroll: true });
 }
@@ -759,6 +761,32 @@ function realProductCard(product) {
   const price = byn !== null ? currencyPrice(byn, 'BYN') : originalPrice;
   const original = byn !== null && product.currency !== 'BYN' ? `<small>${escapeHTML(originalPrice)} · курс НБ РБ на ${escapeHTML(exchange.date)}${exchange.stale ? ' (сохранённый)' : ''}</small>` : '';
   return `<article class="result-card"><a class="result-image" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Открыть в магазине: ${title}"><img src="${escapeHTML(image)}" alt="${title}" loading="lazy"></a><div class="result-info"><h3>${title}</h3><strong>${escapeHTML(price)}</strong>${original}<small>${escapeHTML(product.store || 'Магазин')} · ${product.inStock ? 'наличие уточняйте в магазине' : 'наличие неизвестно'}</small><div class="result-bottom"><a class="text-link" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">В магазин ${icon('arrow')}</a>${favoriteButton(escapeHTML(product.id))}</div></div></article>`;
+}
+const capsuleSlotLabels = { top:'Верх', trousers:'Брюки или джинсы', shoes:'Обувь', outerwear:'Верхняя одежда', bag:'Сумка' };
+function renderCapsule(capsule, audience, category) {
+  const target = $('#capsule-looks');
+  if (!capsule || capsule.status === 'need-audience') {
+    target.innerHTML = '<p>Не удалось определить раздел. Выбери его вручную в параметрах, чтобы собрать образы.</p>'; return;
+  }
+  if (capsule.status === 'unsupported') {
+    target.innerHTML = '<p>Для этой категории пока нет схемы сочетаний. Попробуй выбрать, например, худи, брюки или платье.</p>'; return;
+  }
+  if (capsule.status === 'no-complement') {
+    target.innerHTML = '<p>В этом разделе каталога пока недостаточно подходящих товаров для образа. Выбери другой раздел или попробуй поискать вещи на маркетплейсах ниже.</p>'; return;
+  }
+  const anchor = escapeHTML(marketplaceTerms[category] || 'вещь на фото');
+  target.innerHTML = capsule.looks.map(look => {
+    const cards = look.parts.map(({slot,product}) => {
+      const label = escapeHTML(capsuleSlotLabels[slot] || slot);
+      if (product) return `<div class="capsule-slot"><span class="capsule-slot-label">${label}</span>${realProductCard(product)}</div>`;
+      const query = marketplaceQuery(slot, audience, null);
+      const wb = new URL('https://www.wildberries.by/catalog/0/search.aspx'); wb.searchParams.set('search',query);
+      const ozon = new URL('https://www.ozon.by/search/'); ozon.searchParams.set('text',query);
+      return `<div class="capsule-slot capsule-missing"><span class="capsule-slot-label">${label}</span><p>В каталоге нет подходящего товара.</p><a href="${escapeHTML(wb.href)}" target="_blank" rel="noopener noreferrer">Поиск на WB ↗</a> <a href="${escapeHTML(ozon.href)}" target="_blank" rel="noopener noreferrer">На Ozon ↗</a><small>Текстовый поиск, не проверенный товар</small></div>`;
+    }).join('');
+    return `<article class="capsule-look"><div class="capsule-look-header"><h4>${escapeHTML(look.name)}</h4><span>${look.complete ? 'Образ из товаров каталога' : 'Неполный образ'}</span></div><p>Основа: ${anchor} на фото. ${look.complete ? 'Добавь эти вещи:' : 'Не все вещи нашлись в каталоге:'}</p><div class="capsule-grid">${cards}</div></article>`;
+  }).join('');
+  syncFavorites();
 }
 function renderSearchResults() {
   const resultProducts = [...currentResults];

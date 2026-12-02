@@ -6,6 +6,7 @@ import { embedImage, dot, MODEL_ID, EMBED_DIM } from './clip.js';
 import { CATEGORY_BY_KEY } from './taxonomy.js';
 import { AUDIENCES, COLORS, matchesSearchFilters } from '../../search-filters.js';
 import { resolveFilters } from '../../search-hints.js';
+import { buildCapsule } from '../../capsule-builder.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const dir = process.env.CATALOG_DIR || path.join(root, 'data');
@@ -44,5 +45,9 @@ export async function searchPhoto(bytes, { limit = 24, category = null, audience
     if (matchesSearchFilters(item, category, decision.audience, decision.color)) scored.push({ item, similarity: dot(query, catalog.vectors.subarray(i * catalog.dim, (i + 1) * catalog.dim)) });
   });
   scored.sort((a, b) => b.similarity - a.similarity);
-  return { results: scored.slice(0, limit).map(({ item, similarity }) => ({ ...item, similarity: Number(similarity.toFixed(4)) })), ...decision };
+  const indices = new Map(catalog.items.map((item, index) => [item.id, index]));
+  const capsule = buildCapsule({ items: catalog.items, category, audience:decision.audience, color:decision.color,
+    similarity: item => { const i=indices.get(item.id); return dot(query, catalog.vectors.subarray(i*catalog.dim,(i+1)*catalog.dim)); },
+  });
+  return { results: scored.slice(0, limit).map(({ item, similarity }) => ({ ...item, similarity: Number(similarity.toFixed(4)) })), ...decision, capsule };
 }

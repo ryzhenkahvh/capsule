@@ -37,6 +37,9 @@ try {
   await page.locator('#search-photo').click();
   await page.locator('#upload-results').waitFor({ state: 'visible', timeout: 180000 });
   assert.ok(await page.locator('#search-results .result-card').count() > 1);
+  assert.equal(await page.locator('#capsule-looks .capsule-look').count(),2);
+  assert.ok(await page.locator('#capsule-looks .result-card').count() >= 3);
+  assert.match(await page.locator('#capsule-looks').innerText(), /Основа:.*на фото/);
   assert.match(await page.locator('#search-result-description').innerText(), /Livostyle/);
   const rateResponse = await page.request.get(`${base}/api/exchange-rates`);
   const rateData = await rateResponse.json();
@@ -65,6 +68,13 @@ try {
   assert.equal(await page.locator('#marketplace-query').inputValue(), 'худи для мужчин');
   assert.equal(await page.locator('#search-results .result-card').count(), 0);
   assert.match(await page.locator('#search-results').innerText(), /нет товаров/);
+  assert.equal(await page.locator('#capsule-looks .capsule-look').count(),2);
+  assert.match(await page.locator('#capsule-looks').innerText(), /Неполный образ/);
+  assert.ok(await page.locator('#capsule-looks .capsule-missing').count() > 0);
+  assert.match(await page.locator('#capsule-looks .result-card h3').first().innerText(), /men|unisex/i);
+  const missingLink = new URL(await page.locator('#capsule-looks .capsule-missing a').first().getAttribute('href'));
+  assert.equal(missingLink.host, 'www.wildberries.by');
+  assert.match(missingLink.searchParams.get('search'), /для мужчин/);
   await page.locator('#new-search').click();
   await page.locator('[data-sample="dress"]').first().click();
   await page.locator('#search-color').selectOption('any');

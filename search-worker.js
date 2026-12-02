@@ -1,5 +1,6 @@
 import { matchesSearchFilters } from './search-filters.js';
 import { resolveFilters } from './search-hints.js';
+import { buildCapsule } from './capsule-builder.js';
 import asyncWasmUrl from './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm?url';
 import plainWasmUrl from './node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 // PHP-compatible visual search: inference and ranking happen locally in the user's browser.
@@ -61,7 +62,11 @@ async function searchInBrowser(photo, category, audience, color, cacheKey) {
     scores.push({ ...item, similarity: Math.round(similarity * 10000) / 10000 });
   });
   scores.sort((a, b) => b.similarity - a.similarity);
-  return { results: scores.slice(0, 24), ...decision };
+  const indexById = new Map(catalog.items.map((item, index) => [item.id, index]));
+  const capsule = buildCapsule({ items: catalog.items, category, audience: decision.audience, color: decision.color,
+    similarity: item => { const offset = indexById.get(item.id) * 512; let s = 0; for (let k=0;k<512;k++) s += query[k] * vectors[offset+k]; return s; },
+  });
+  return { results: scores.slice(0, 24), ...decision, capsule };
 }
 
 self.onmessage = async event => {
